@@ -3585,7 +3585,7 @@ function sbInsightsGate(){
 {const _i=insights;insights=async function(){
   if(!onClaude()&&!INSDB)return sbInsightsGate();
   if(INSDB){const sv={r:AC.ready,a:AC.admin,d:AC.db};AC.ready=true;AC.admin=true;AC.db=INSDB;try{await _i()}finally{AC.ready=sv.r;AC.admin=sv.a;AC.db=sv.d}
-    const h=view.querySelector('h2');if(h)h.insertAdjacentHTML('afterend','<p class="note">Showing the <b>public website</b> (vex-starter-guide.netlify.app). Claude-link users are on the Claude link’s Insights page.</p>');
+    const h=view.querySelector('h2');if(h)h.insertAdjacentHTML('afterend','<p class="note">Showing the <b>public website</b> (vexstarter.github.io). Claude-link users are on the Claude link’s Insights page.</p>');
     view.querySelectorAll('.au-note').forEach(n=>n.textContent=n.textContent.replace(/Counts people who open.*$/,'Counts visitors to the public website, one per browser.'));
     const rb=view.querySelector('.au-r');if(rb)rb.onclick=()=>{INSDB=null;sbInsightsGate();$('#sbg').requestSubmit()};return}
   return _i()}}
@@ -4386,12 +4386,12 @@ const go=id=>{if(location.hash.slice(1)===id)route();else location.hash=id};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t){e.preventDefault();go(t.dataset.go)}});
 /* AI Rule Finder game picker: V5 is the main one; VRC = V5RC rules; IQ has its own finder */
 (()=>{const css=document.createElement('style');css.textContent=`.gp-bg{position:fixed;inset:0;background:rgba(20,16,12,.45);z-index:1000;display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .2s ease}
-.gp-bg.on{opacity:1}.gp{width:min(520px,100%);background:#fbf7f0;border-radius:24px 24px 0 0;padding:14px 16px 22px;transform:translateY(40px);transition:transform .28s cubic-bezier(.23,1,.32,1)}
+.gp-bg.on{opacity:1}.gp,.gp *{box-sizing:border-box}.gp{width:min(520px,100%);background:#fbf7f0;border-radius:24px 24px 0 0;padding:14px 16px 22px;transform:translateY(40px);transition:transform .28s cubic-bezier(.23,1,.32,1)}
 .gp-bg.on .gp{transform:none}.gp-g{width:44px;height:5px;border-radius:3px;background:#d8ccbb;margin:0 auto 12px}.gp h3{font:800 24px 'Barlow Condensed',sans-serif;margin:0 0 4px}
-.gp-o{position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-radius:16px;padding:13px 14px;margin-top:10px;background:#fff;border:2px solid #eadfce;cursor:pointer;font:inherit;color:inherit;transition:transform .12s ease}
+.gp-o{position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-radius:16px;padding:13px 14px;margin-top:10px;background:#fff;border:2px solid #eadfce;cursor:pointer;font:inherit;color:#2b2620;transition:transform .12s ease}
 .gp-o:active{transform:scale(.98)}.gp-o i{font-style:normal;width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font:800 16px 'Barlow Condensed',sans-serif;color:#fff;flex:none}
-.gp-o b{display:block;font:800 21px/1 'Barlow Condensed',sans-serif}.gp-o small{display:block;font-size:12px;color:#7a7065;margin-top:3px}
-.gp-o.main{background:var(--red,#d22630);border-color:var(--red,#d22630);color:#fff;padding:17px 14px}.gp-o.main small{color:#ffe1e1}.gp-o.main b{font-size:25px}.gp-o.main i{background:#fff;color:var(--red,#d22630)}
+.gp-o b{display:block;font:800 21px/1 'Barlow Condensed',sans-serif;color:#2b2620}.gp-o small{display:block;font-size:13px;color:#5f564c;margin-top:3px}.gp h3{color:#2b2620}
+.gp-o.main{background:var(--red,#d22630);border-color:var(--red,#d22630);color:#fff;padding:17px 14px}.gp-o.main small{color:#ffe1e1}.gp-o.main b{font-size:25px;color:#fff}.gp-o.main i{background:#fff;color:var(--red,#d22630)}
 .gp-o em{position:absolute;top:-10px;right:12px;background:#f2c230;color:#2b2620;font:800 11px sans-serif;font-style:normal;padding:3px 8px;border-radius:9px}
 @media (prefers-reduced-motion:reduce){.gp-bg,.gp{transition:none}}`;document.head.appendChild(css);
 const close=bg=>{bg.classList.remove('on');setTimeout(()=>bg.remove(),200)};
