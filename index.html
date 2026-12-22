@@ -4385,7 +4385,7 @@ function routeRaw(){
 }
 const go=id=>{if(location.hash.slice(1)===id)route();else location.hash=id};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t){e.preventDefault();go(t.dataset.go)}});
-/* AI Rule Finder game picker: V5 is the main one; VRC = V5RC rules; IQ has its own finder */
+/* AI Rule Finder game picker: V5 (= VRC) is the main one; IQ has its own finder */
 (()=>{const css=document.createElement('style');css.textContent=`.gp-bg{position:fixed;inset:0;background:rgba(20,16,12,.45);z-index:1000;display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .2s ease}
 .gp-bg.on{opacity:1}.gp,.gp *{box-sizing:border-box}.gp{width:min(520px,100%);background:#fbf7f0;border-radius:24px 24px 0 0;padding:14px 16px 22px;transform:translateY(40px);transition:transform .28s cubic-bezier(.23,1,.32,1)}
 .gp-bg.on .gp{transform:none}.gp-g{width:44px;height:5px;border-radius:3px;background:#d8ccbb;margin:0 auto 12px}.gp h3{font:800 24px 'Barlow Condensed',sans-serif;margin:0 0 4px}
@@ -4398,8 +4398,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t
 const close=bg=>{bg.classList.remove('on');setTimeout(()=>bg.remove(),200)};
 function pick(){if(document.querySelector('.gp-bg'))return;const bg=document.createElement('div');bg.className='gp-bg';bg.setAttribute('role','dialog');bg.setAttribute('aria-label','Choose a game for the Rule Finder');
   bg.innerHTML=`<div class="gp"><div class="gp-g"></div><h3>Rule Finder: which game?</h3>
-  <button class="gp-o main" data-g="rulefinder"><em>⭐ MAIN</em><i>V5</i><span><b>VEX V5</b><small>V5RC Override 2026-27 rules</small></span></button>
-  <button class="gp-o" data-g="rulefinder"><i style="background:#2b2620">VRC</i><span><b>VRC</b><small>Same as V5RC (older name)</small></span></button>
+  <button class="gp-o main" data-g="rulefinder"><em>⭐ MAIN</em><i>V5</i><span><b>VEX V5 / VRC</b><small>V5RC Override 2026-27 rules (VRC = same game)</small></span></button>
   <button class="gp-o" data-g="iqrules"><i style="background:#2f7fe0">IQ</i><span><b>VEX IQ</b><small>VIQRC Level Up rules</small></span></button></div>`;
   document.body.appendChild(bg);requestAnimationFrame(()=>bg.classList.add('on'));bg.querySelector('.gp-o.main').focus({preventScroll:true});
   bg.addEventListener('click',e=>{const o=e.target.closest('.gp-o');if(o){close(bg);go(o.dataset.g)}else if(!e.target.closest('.gp'))close(bg)});
