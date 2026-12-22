@@ -3299,7 +3299,7 @@ function rfCard(o,top){const r=o.x.r,c=RFCAT[o.x.cat];return top?`<article class
  :`<a class="rfmini" href="${RFURL(r[0])}" target="_blank" rel="noopener" style="--c:${c[1]}">${rfBadge(r[0])}<span><b>${r[1]}</b><small>${r[2]}</small></span><em>↗</em></a>`}
 function ruleFinder(){
   view.innerHTML=`<section class="band rfband"><div class="wrap">
-   <div class="rfhead"><div><span class="rfai">AI for V5</span><h2>V5 Rule Finder</h2><p class="lead">For VEX V5 Robotics Competition <b>Override</b> (2026-27). Describe what happened in your own words, even a full sentence. The AI figures out which Override rule it is and links you to it in the official manual.</p><a class="iqlink" href="#iqrules">On a VEX IQ team? Try the IQ Rule Finder →</a></div>
+   <div class="rfhead"><div><span class="rfai">AI for V5</span><h2>V5 Rule Finder</h2><p class="lead">For VEX V5 Robotics Competition (V5RC, also called VRC) <b>Override</b> (2026-27). Describe what happened in your own words, even a full sentence. The AI figures out which Override rule it is and links you to it in the official manual.</p><a class="iqlink" href="#iqrules">On a VEX IQ team? Try the IQ Rule Finder →</a></div>
    <svg class="rfwh" viewBox="0 0 120 90" aria-hidden="true"><rect x="8" y="10" width="70" height="72" rx="6" fill="#fff" stroke="#2b2620" stroke-width="3"/><path d="M20 28h46M20 40h46M20 52h30" stroke="#c9bda4" stroke-width="5" stroke-linecap="round"/><rect x="18" y="60" width="26" height="12" rx="4" fill="#d22630"/><text x="31" y="69.5" font-size="8" font-weight="800" fill="#fff" text-anchor="middle" font-family="inherit">SG6</text><circle cx="86" cy="46" r="20" fill="#faf4e6" stroke="#2b2620" stroke-width="4"/><path d="M100 60l14 14" stroke="#2b2620" stroke-width="7" stroke-linecap="round"/><path d="M78 46l6 6 10-12" fill="none" stroke="#1f9d55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
    <div class="rfbox"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
     <input id="rf-q" type="search" placeholder="e.g. “they’re pinning us”, “can I hold 2 cups”, “sg6”" aria-label="Describe the situation" autocomplete="off" enterkeyhint="search">
@@ -3514,8 +3514,12 @@ async function activeUsers(box){
   const now=Date.now(),since=ms=>v.filter(x=>(x.last&&now-x.last<=ms)||(ms>=864e5&&(x.days||[]).some(k=>k>=dayKey(now-ms+864e5)))).length;
   const days=[...Array(14)].map((_,i)=>dayKey(now-(13-i)*864e5)),per=days.map(k=>v.filter(x=>(x.days||[]).includes(k)).length),mx=Math.max(1,...per);
   const ret=v.filter(x=>(x.days||[]).length>1).length;
+  const vd=(x,k)=>x.vc&&x.vc.d&&x.vc.d[k]!=null?x.vc.d[k]:((x.days||[]).includes(k)?1:0),
+   totV=v.reduce((a,x)=>a+Math.max(x.vc&&x.vc.n||0,(x.days||[]).length),0),
+   todV=v.reduce((a,x)=>a+vd(x,dayKey(now)),0),wkV=v.reduce((a,x)=>a+[...Array(7)].reduce((b,_,i)=>b+vd(x,dayKey(now-i*864e5)),0),0);
   box.innerHTML=`<div class="au"><div class="au-h"><h3><span class="au-dot"></span>Active users</h3><button class="btn au-r">Refresh</button></div>
    <div class="au-big">${[[since(5*60e3),'right now','last 5 min'],[v.filter(x=>(x.days||[]).includes(dayKey(now))).length,'today',''],[since(7*864e5),'this week','last 7 days'],[since(30*864e5),'this month','last 30 days'],[v.length,'all time','ever opened it']].map(([n,a,b],i)=>`<div class="${i?'':'now'}"><b>${n}</b><span>${a}</span><small>${b}</small></div>`).join('')}</div>
+   <p class="au-note" style="margin:10px 0 4px;font-size:15px"><b style="font-size:22px;color:var(--red)">${totV.toLocaleString()}</b> total visits all time · <b>${todV}</b> today · <b>${wkV}</b> in the last 7 days</p>
    <div class="au-chart" role="img" aria-label="Daily active users, last 14 days">${per.map((n,i)=>`<div class="au-col"><em>${n||''}</em><i style="height:${n/mx*100}%"></i><span>${i%2?'':new Date(days[i]+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span></div>`).join('')}</div>
    <p class="au-note">Daily active users, last 14 days. ${ret} of ${v.length} came back on more than one day. Counts people who open the app from its claude.ai link while signed in (Contributor access or above).</p></div>`;
   box.querySelector('.au-r').onclick=()=>activeUsers(box);
@@ -3543,12 +3547,18 @@ function sbId(){let v=null;try{v=JSON.parse(localStorage.getItem('vexstarter.sid
   if(!v||!v.id){const r=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');v={id:r(),k:r()};try{localStorage.setItem('vexstarter.sid',JSON.stringify(v))}catch(e){}}return v}
 const sbRpc=(fn,body)=>fetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(body)});
 let sbLast=0,sbQ='',sbT=0;
+/* visit counter: a new visit = opening the site, or coming back after 30+ min away. Kept per browser, last 60 days by day. */
+function vcGet(){let o=null;try{o=JSON.parse(localStorage.getItem('vexstarter.vc')||'null')}catch(e){}return o&&typeof o.n==='number'?o:{n:0,d:{},t:0}}
+function vcPeek(){const o=vcGet();return{n:o.n,d:o.d}}
+function vcTick(now){const o=vcGet();let nw=0;
+  if(!o.t||now-o.t>30*60e3){o.n++;const k=dayKey(now);o.d[k]=(o.d[k]||0)+1;nw=1;const ks=Object.keys(o.d).sort();while(ks.length>60)delete o.d[ks.shift()]}
+  o.t=now;try{localStorage.setItem('vexstarter.vc',JSON.stringify(o))}catch(e){}return{n:o.n,d:o.d,nw}}
 function sbPing(force){
   if(onClaude()||document.hidden||!window.fetch||!window.crypto)return;
-  const qj=JSON.stringify([st.qs||{},st.badges||{},st.use||{},st.ms||{}]),now=Date.now();
+  const qj=JSON.stringify([st.qs||{},st.badges||{},st.use||{},st.ms||{}]),now=Date.now(),vc=vcTick(now);if(vc.nw)force=1;
   if(!force&&qj===sbQ&&now-sbLast<4*60e3)return;
   sbLast=now;sbQ=qj;const v=sbId(),t=typeof curTier==='function'&&curTier();
-  sbRpc('track',{p_id:v.id,p_k:v.k,p_name:String(st.name||'').slice(0,40),p_team:String(st.team||'').slice(0,12),p_qs:{...(st.qs||{}),_p:achPack()},p_rank:t?t.name:'',p_seen:Object.values(st.seen||{}).reduce((a,o)=>a+Object.keys(o).length,0)}).catch(()=>{});
+  sbRpc('track',{p_id:v.id,p_k:v.k,p_name:String(st.name||'').slice(0,40),p_team:String(st.team||'').slice(0,12),p_qs:{...(st.qs||{}),_p:achPack(),_v:{n:vc.n,d:vc.d}},p_rank:t?t.name:'',p_seen:Object.values(st.seen||{}).reduce((a,o)=>a+Object.keys(o).length,0)}).catch(()=>{});
 }
 const sbSoon=()=>{clearTimeout(sbT);sbT=setTimeout(()=>sbPing(1),2500)};
 {const _v=visitPingSoon;visitPingSoon=function(){_v();sbSoon()}}
@@ -3565,8 +3575,8 @@ function sbInsightsGate(){
     try{const r=await sbRpc('stats',{p_pass:p});const j=r.ok?await r.json():null;
       if(!Array.isArray(j)){try{localStorage.removeItem('vex.ins');sessionStorage.removeItem('vex.ins')}catch(e){}m.textContent='That passcode is not right.';return}
       try{localStorage.setItem('vex.ins',p)}catch(e){}
-      j.forEach(x=>{const q={...(x.qs||{})};x.ach=q._p||null;delete q._p;x.qs=q;x.days=fixDays(x)});
-      const v=j.map(x=>({id:x.id,data:()=>({last:x.last,first:x.first,days:x.days||[],qs:x.qs,rank:x.rank||'',ach:x.ach,acct:x.acct||'',team:x.team||''})}));
+      j.forEach(x=>{const q={...(x.qs||{})};x.ach=q._p||null;delete q._p;x.vc=q._v||null;delete q._v;x.qs=q;x.days=fixDays(x)});
+      const v=j.map(x=>({id:x.id,data:()=>({last:x.last,first:x.first,days:x.days||[],vc:x.vc,qs:x.qs,rank:x.rank||'',ach:x.ach,acct:x.acct||'',team:x.team||''})}));
       const pl=j.filter(x=>x.name).map(x=>({id:x.id,data:()=>({name:x.name,team:x.team,qs:x.qs,badges:(x.ach&&x.ach.b)||{},updated:x.last,first:x.first,acct:x.acct||''})}));
       INSDB={collection:n=>({get:async()=>({docs:n==='visits'?v:n==='players'?pl:[]})})};INSSRC='web';insights();
     }catch(err){m.textContent='Could not reach the stats server. Check your connection and try again.'}};
@@ -3994,7 +4004,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href*="game_ma
   ['rf','mo','pt','min'].forEach(k=>u[k]=Math.max(u[k]||0,x[k]||0));save()}}
 {const _d=acctData;acctData=function(){return{..._d(),use:st.use||null}}}
 addEventListener('visibilitychange',()=>{if(!document.hidden||onClaude()||!window.fetch)return;try{const v=sbId(),t=typeof curTier==='function'&&curTier();
-  fetch(SB.url+'/rest/v1/rpc/track',{method:'POST',keepalive:true,headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({p_id:v.id,p_k:v.k,p_name:String(st.name||'').slice(0,40),p_team:String(st.team||'').slice(0,12),p_qs:{...(st.qs||{}),_p:achPack()},p_rank:t?t.name:'',p_seen:Object.values(st.seen||{}).reduce((a,o)=>a+Object.keys(o).length,0)})}).catch(()=>{})}catch(e){}});
+  fetch(SB.url+'/rest/v1/rpc/track',{method:'POST',keepalive:true,headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({p_id:v.id,p_k:v.k,p_name:String(st.name||'').slice(0,40),p_team:String(st.team||'').slice(0,12),p_qs:{...(st.qs||{}),_p:achPack(),_v:vcPeek()},p_rank:t?t.name:'',p_seen:Object.values(st.seen||{}).reduce((a,o)=>a+Object.keys(o).length,0)})}).catch(()=>{})}catch(e){}});
 const PAGEN=h=>{const s=S.find(x=>x.id===h);if(s)return s.name;return({home:'Home',rulefinder:'Rule Finder',iqrules:'IQ Rule Finder',parts:'Parts guide',glossary:'Glossary',quiz:'Quizzes',account:'Profile',badges:'Ranks',insights:'Insights',tips:'Tips',checklist:'Checklist'})[h]||(h.startsWith('quiz-')?'Quiz: '+((S.find(x=>x.id===h.slice(5))||{}).name||h.slice(5)):h)};
 function usageCard(docs){
   const us=docs.map(d=>((d.ach||{}).u)).filter(Boolean);
@@ -4039,8 +4049,8 @@ async function insRefresh(){
   try{
     if(INSSRC==='web'){let p='';try{p=localStorage.getItem('vex.ins')||''}catch(e){}if(!p){INSL.busy=false;return}
       const r=await sbRpc('stats',{p_pass:p});const j=r.ok?await r.json():null;if(!Array.isArray(j)){INSL.busy=false;return}
-      j.forEach(x=>{const q={...(x.qs||{})};x.ach=q._p||null;delete q._p;x.qs=q;x.days=fixDays(x)});
-      const v=j.map(x=>({id:x.id,data:()=>({last:x.last,first:x.first,days:x.days||[],qs:x.qs,rank:x.rank||'',ach:x.ach,acct:x.acct||'',team:x.team||''})}));
+      j.forEach(x=>{const q={...(x.qs||{})};x.ach=q._p||null;delete q._p;x.vc=q._v||null;delete q._v;x.qs=q;x.days=fixDays(x)});
+      const v=j.map(x=>({id:x.id,data:()=>({last:x.last,first:x.first,days:x.days||[],vc:x.vc,qs:x.qs,rank:x.rank||'',ach:x.ach,acct:x.acct||'',team:x.team||''})}));
       const pl=j.filter(x=>x.name).map(x=>({id:x.id,data:()=>({name:x.name,team:x.team,qs:x.qs,badges:(x.ach&&x.ach.b)||{},updated:x.last,first:x.first,acct:x.acct||''})}));
       INSDB={collection:n=>({get:async()=>({docs:n==='visits'?v:n==='players'?pl:[]})})};}
     await insights();await new Promise(r=>setTimeout(r,400));scrollTo(0,y);INSL.at=Date.now();insStamp();
@@ -4374,6 +4384,26 @@ function routeRaw(){
 }
 const go=id=>{if(location.hash.slice(1)===id)route();else location.hash=id};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t){e.preventDefault();go(t.dataset.go)}});
+/* AI Rule Finder game picker: V5 is the main one; VRC = V5RC rules; IQ has its own finder */
+(()=>{const css=document.createElement('style');css.textContent=`.gp-bg{position:fixed;inset:0;background:rgba(20,16,12,.45);z-index:1000;display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .2s ease}
+.gp-bg.on{opacity:1}.gp{width:min(520px,100%);background:#fbf7f0;border-radius:24px 24px 0 0;padding:14px 16px 22px;transform:translateY(40px);transition:transform .28s cubic-bezier(.23,1,.32,1)}
+.gp-bg.on .gp{transform:none}.gp-g{width:44px;height:5px;border-radius:3px;background:#d8ccbb;margin:0 auto 12px}.gp h3{font:800 24px 'Barlow Condensed',sans-serif;margin:0 0 4px}
+.gp-o{position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-radius:16px;padding:13px 14px;margin-top:10px;background:#fff;border:2px solid #eadfce;cursor:pointer;font:inherit;color:inherit;transition:transform .12s ease}
+.gp-o:active{transform:scale(.98)}.gp-o i{font-style:normal;width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font:800 16px 'Barlow Condensed',sans-serif;color:#fff;flex:none}
+.gp-o b{display:block;font:800 21px/1 'Barlow Condensed',sans-serif}.gp-o small{display:block;font-size:12px;color:#7a7065;margin-top:3px}
+.gp-o.main{background:var(--red,#d22630);border-color:var(--red,#d22630);color:#fff;padding:17px 14px}.gp-o.main small{color:#ffe1e1}.gp-o.main b{font-size:25px}.gp-o.main i{background:#fff;color:var(--red,#d22630)}
+.gp-o em{position:absolute;top:-10px;right:12px;background:#f2c230;color:#2b2620;font:800 11px sans-serif;font-style:normal;padding:3px 8px;border-radius:9px}
+@media (prefers-reduced-motion:reduce){.gp-bg,.gp{transition:none}}`;document.head.appendChild(css);
+const close=bg=>{bg.classList.remove('on');setTimeout(()=>bg.remove(),200)};
+function pick(){if(document.querySelector('.gp-bg'))return;const bg=document.createElement('div');bg.className='gp-bg';bg.setAttribute('role','dialog');bg.setAttribute('aria-label','Choose a game for the Rule Finder');
+  bg.innerHTML=`<div class="gp"><div class="gp-g"></div><h3>Rule Finder: which game?</h3>
+  <button class="gp-o main" data-g="rulefinder"><em>⭐ MAIN</em><i>V5</i><span><b>VEX V5</b><small>V5RC Override 2026-27 rules</small></span></button>
+  <button class="gp-o" data-g="rulefinder"><i style="background:#2b2620">VRC</i><span><b>VRC</b><small>Same as V5RC (older name)</small></span></button>
+  <button class="gp-o" data-g="iqrules"><i style="background:#2f7fe0">IQ</i><span><b>VEX IQ</b><small>VIQRC Level Up rules</small></span></button></div>`;
+  document.body.appendChild(bg);requestAnimationFrame(()=>bg.classList.add('on'));bg.querySelector('.gp-o.main').focus({preventScroll:true});
+  bg.addEventListener('click',e=>{const o=e.target.closest('.gp-o');if(o){close(bg);go(o.dataset.g)}else if(!e.target.closest('.gp'))close(bg)});
+  bg.addEventListener('keydown',e=>{if(e.key==='Escape')close(bg)})}
+document.addEventListener('click',e=>{const t=e.target.closest('.aibtn,.aihome');if(t){e.preventDefault();e.stopPropagation();pick()}},true)})();
 document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('.hot');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(t.dataset.go)}});
 $('#home-btn').onclick=()=>go('home');
 $('#srch').onclick=()=>{pendingFocus=true;if(location.hash==='#glossary')glossary();else go('glossary')};
