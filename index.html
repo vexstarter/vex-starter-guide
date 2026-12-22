@@ -3515,11 +3515,10 @@ async function activeUsers(box){
   const days=[...Array(14)].map((_,i)=>dayKey(now-(13-i)*864e5)),per=days.map(k=>v.filter(x=>(x.days||[]).includes(k)).length),mx=Math.max(1,...per);
   const ret=v.filter(x=>(x.days||[]).length>1).length;
   const vd=(x,k)=>x.vc&&x.vc.d&&x.vc.d[k]!=null?x.vc.d[k]:((x.days||[]).includes(k)?1:0),
-   totV=v.reduce((a,x)=>a+Math.max(x.vc&&x.vc.n||0,(x.days||[]).length),0),
-   todV=v.reduce((a,x)=>a+vd(x,dayKey(now)),0),wkV=v.reduce((a,x)=>a+[...Array(7)].reduce((b,_,i)=>b+vd(x,dayKey(now-i*864e5)),0),0);
+   totV=v.reduce((a,x)=>a+Math.max(x.vc&&x.vc.n||0,(x.days||[]).length),0);
   box.innerHTML=`<div class="au"><div class="au-h"><h3><span class="au-dot"></span>Active users</h3><button class="btn au-r">Refresh</button></div>
    <div class="au-big">${[[since(5*60e3),'right now','last 5 min'],[v.filter(x=>(x.days||[]).includes(dayKey(now))).length,'today',''],[since(7*864e5),'this week','last 7 days'],[since(30*864e5),'this month','last 30 days'],[v.length,'all time','ever opened it']].map(([n,a,b],i)=>`<div class="${i?'':'now'}"><b>${n}</b><span>${a}</span><small>${b}</small></div>`).join('')}</div>
-   <p class="au-note" style="margin:10px 0 4px;font-size:15px"><b style="font-size:22px;color:var(--red)">${totV.toLocaleString()}</b> total visits all time · <b>${todV}</b> today · <b>${wkV}</b> in the last 7 days</p>
+   <p class="au-note" style="margin:10px 0 4px;font-size:15px"><b style="font-size:22px;color:var(--red)">${totV.toLocaleString()}</b> total visits</p>
    <div class="au-chart" role="img" aria-label="Daily active users, last 14 days">${per.map((n,i)=>`<div class="au-col"><em>${n||''}</em><i style="height:${n/mx*100}%"></i><span>${i%2?'':new Date(days[i]+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span></div>`).join('')}</div>
    <p class="au-note">Daily active users, last 14 days. ${ret} of ${v.length} came back on more than one day. Counts people who open the app from its claude.ai link while signed in (Contributor access or above).</p></div>`;
   box.querySelector('.au-r').onclick=()=>activeUsers(box);
