@@ -1304,7 +1304,7 @@ const $=s=>document.querySelector(s);
 const view=$('#view');
 
 function nav(cur){
-  $('#nav').innerHTML=[['home','Home'],['learn','VEX Basics'],['compete','Competition'],['parts','Parts'],['rulefinder','Rule Finder'],['glossary','Glossary'],['feedback','Feedback'],...(AC.admin?[['insights','Insights']]:[])].map(([id,n])=>id==='learn'||id==='compete'?`<span class="navgrp" data-grp="${id}"><a href="#${id}" ${cur===id?'aria-current="page"':''}>${n}</a><button class="navcaret" data-mega="${id}" aria-expanded="false" aria-controls="mega" aria-label="Show ${n} topics"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button></span>`:`<a href="#${id}" ${cur===id?'aria-current="page"':''}>${n}</a>`).join('');megaBind();
+  $('#nav').innerHTML=[['home','Home'],['learn','VEX Basics'],['compete','Competition'],['parts','Parts'],['rulefinder','Rule Finder'],['glossary','Glossary'],['feedback','Feedback'],...(AC.admin||(()=>{try{return !!localStorage.getItem('vex.ins')}catch(e){return false}})()?[['insights','Insights']]:[])].map(([id,n])=>id==='learn'||id==='compete'?`<span class="navgrp" data-grp="${id}"><a href="#${id}" ${cur===id?'aria-current="page"':''}>${n}</a><button class="navcaret" data-mega="${id}" aria-expanded="false" aria-controls="mega" aria-label="Show ${n} topics"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button></span>`:`<a href="#${id}" ${cur===id?'aria-current="page"':''}>${n}</a>`).join('');megaBind();
   const n=S.filter(s=>st.done[s.id]).length;
   $('#prog-t').textContent=`${n} of ${S.length} learned`;
   $('#prog-b').style.width=(n/S.length*100)+'%';
@@ -4206,9 +4206,15 @@ function feedback(){
 async function fbAdmin(){
   const box=document.createElement('div');box.className='fbad';box.id='fbad';const w=view.querySelector('.wrap');if(!w||$('#fbad'))return;w.appendChild(box);
   let pass='';try{pass=sessionStorage.getItem('vex.ins')||localStorage.getItem('vex.ins')||''}catch(e){}
+  const PUB='https://vexstarter.github.io/vex-starter-guide/#insights';
+  const ask=msg=>{box.innerHTML=`<h3>Feedback</h3><p class="note">${msg||'Enter your Insights passcode to see feedback form answers.'}</p><form id="fbpf" class="pf" style="max-width:420px"><label for="fbpp">Passcode</label><input id="fbpp" type="password" autocomplete="current-password" required><div class="done-row"><button class="btn pri">Show feedback</button></div></form>`;
+    $('#fbpf').onsubmit=e=>{e.preventDefault();const p=$('#fbpp').value.trim();try{localStorage.setItem('vex.ins',p)}catch(er){}box.remove();fbAdmin()}};
+  if(!pass)return ask();
   box.innerHTML='<h3>Feedback</h3><p class="note">Loading feedback…</p>';
-  let rows;try{const r=await sbRpc('fb_list',{p_pass:pass});rows=r.ok?await r.json():null}catch(e){}
-  if(!Array.isArray(rows)){box.innerHTML='<h3>Feedback</h3><p class="note">Feedback could not be loaded. Run the feedback setup in Supabase first.</p>';return}
+  let rows,net=false;try{const r=await sbRpc('fb_list',{p_pass:pass});rows=r.ok?await r.json():null}catch(e){net=true}
+  if(net){box.innerHTML=`<h3>Feedback</h3><p class="note">This page can’t reach the feedback database. <a href="${PUB}" target="_blank" rel="noopener">Open feedback on the public website</a>.</p>`;return}
+  if(rows===null){try{localStorage.removeItem('vex.ins');sessionStorage.removeItem('vex.ins')}catch(e){}return ask('That passcode is not right. Try again.')}
+  if(!Array.isArray(rows)){box.innerHTML='<h3>Feedback</h3><p class="note">Feedback could not be loaded right now. Try again in a minute.</p>';return}
   const draw=(note)=>{const ok=rows.filter(x=>x.status!=='removed'),rm=rows.filter(x=>x.status==='removed');
     const avg=ok.filter(x=>x.rating).reduce((a,x,_,A)=>a+x.rating/A.length,0);
     const cnt=k=>{const c={};ok.forEach(x=>[].concat(x[k]||[]).forEach(v=>c[v]=(c[v]||0)+1));return Object.entries(c).sort((a,b)=>b[1]-a[1])};
@@ -4239,7 +4245,7 @@ async function fbAdmin(){
     }catch(e){draw('The AI checker could not load, so nothing was removed. Try “Re-check with AI” again.')}};
   draw();scan(0);
 }
-{const _j=insights;insights=async function(){await _j();if(INSDB&&location.hash==='#insights')fbAdmin()}}
+{const _j=insights;insights=async function(){await _j();if((INSDB||onClaude())&&location.hash==='#insights')fbAdmin()}}
 
 /* ---------- VEX IQ Rule Finder (Level Up 2026-27, manual v2.2) ---------- */
 const IQURL=id=>'https://events.vex.com/storage/game_manual/VEX_IQ_Robotics_Competition_2026-2027_Level_Up/rules/'+id+'.html';
