@@ -1120,7 +1120,9 @@ const PK={tools:['star','hex','collar','nutdriver','standoff','saw','zip','nuts'
  controller:['stick','shoulder','pair','tankc','arcade','cscreen'],sensors:['imu','rot','enc','dist','opt','gps','bump'],drivetrains:['tankdt','omni','trac','xdrive','mec','sizes','cog'],
  gears:['dd','down','up','idler','chain','friction','compound']};
 const RULEPICS=['leds','star','bearing','friction','ports','programs','zip','imu','nuts','cog','notebook','manual','glasses','bat'];
-const pic=k=>`<svg viewBox="0 0 240 150" aria-hidden="true">${(PIC[k]||(()=>''))()}</svg>`;
+const R3K={washer:'washer',zip:'zip',angle:'angle',mplate:'plate',flatbar:'flatbar',alsteel:'alsteel',pillow:'pillow',coupler:'coupler',polyc:'polyc',m11:'motor',cart3:'cartridge',gear3:'gear',chain:'chain',omni:'omni',trac:'trac',flex:'flex',band:'band',screen:'brain',bat:'battery',stick:'controller',radio:'radio',scable:'cable',imu:'imu',rot:'rot',dist:'dist',tank:'atank',pcyl:'cyl',sol:'solenoid',tube:'tubing',bronze:'t-bronze',silver:'t-silver',gold:'t-gold',plat:'t-plat',shscrew:'shscrew',rcollar:'rcollar',spsizes:'spsizes',screwS:'screwlen',hsshaft:'hsshaft',gusset:'gusset',brace:'brace',m55:'m55',mec:'mec',worm:'worm',rack:'rack',slide:'slide',turntable:'turntable',sprock:'sprock',tread:'tread',opt:'opt',vision:'vision',gps:'gps',bump:'bump',limit:'limit',pot:'pot',line:'line',led:'led',w3ext:'w3ext',charger:'charger',batmount:'batclip',usb:'usb'},R3P={screw:'screw1',keps:'keps',nylock:'nylock',standoff:'standoff',shaft:'shaft',collar:'collar',bearing:'bearing',spacer:'spacer',washer:'washer',cchannel:'cchannel',zip:'zip',angle:'angle',plate:'plate',flatbar:'flatbar',alsteel:'alsteel',pillow:'pillow',coupler:'coupler',polyc:'polyc',motor:'motor',cartridge:'cartridge',gear:'gear',chain:'chain',omni:'omni',trac:'trac',flex:'flex',band:'band',brain:'brain',battery:'battery',controller:'controller',radio:'radio',cable:'cable',imu:'imu',rot:'rot',dist:'dist',atank:'atank',cyl:'cyl',solenoid:'solenoid',tubing:'tubing',shscrew:'shscrew',rcollar:'rcollar',spsizes:'spsizes',screwlen:'screwlen',hsshaft:'hsshaft',gusset:'gusset',brace:'brace',m55:'m55',mec:'mec',worm:'worm',rack:'rack',slide:'slide',turntable:'turntable',sprock:'sprock',tread:'tread',opt:'opt',vision:'vision',gps:'gps',bump:'bump',limit:'limit',pot:'pot',line:'line',led:'led',w3ext:'w3ext',charger:'charger',batclip:'batclip',usb:'usb'};
+const img3=(n,w=240,h=150)=>`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><image href="img3d/${n}.webp" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/></svg>`;
+const pic=k=>R3K[k]?img3(R3K[k]):`<svg viewBox="0 0 240 150" aria-hidden="true">${(PIC[k]||(()=>''))()}</svg>`;
 
 /* ---------- flip-card deck: swipe, arrows, tap to flip ---------- */
 function deckHTML(id,title,cards){
@@ -2813,36 +2815,268 @@ const starP=(cx,cy,ro,ri,n=6)=>Array.from({length:n*2},(_,i)=>{const r=i%2?ri:ro
 const dim=(x1,x2,y,t,c)=>`<path d="M${x1} ${y-8}v16M${x2} ${y-8}v16M${x1} ${y}H${x2}" stroke="${c}" stroke-width="2.5"/><rect x="${(x1+x2)/2-t.length*4-14}" y="${y-14}" width="${t.length*8+28}" height="28" rx="14" fill="${c}"/><text x="${(x1+x2)/2}" y="${y+5}" text-anchor="middle" font-family="Barlow" font-weight="700" font-size="15" fill="#fff">${t}</text>`;
 /* side-view screw: head at x, shank to x+len */
 const screwSide=(x,y,len,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -38V38H-10C-46 38 -54 20 -54 0C-54 -20 -46 -38 -10 -38Z" fill="url(#stlV)" stroke="#5b616b"/><rect x="0" y="-18" width="${len}" height="36" fill="url(#stlV)" stroke="#5b616b"/>${Array.from({length:Math.floor(len/10)},(_,i)=>`<path d="M${6+i*10} -18l6 36" stroke="#6f7882" stroke-width="2"/>`).join('')}</g>`;
-/* each drawing returns [art, labels] */
+/* realistic part drawings v2 (reference: VEX product photos) */
+const PZ=`<defs>
+<linearGradient id="zV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfefe"/><stop offset=".3" stop-color="#dfe4e9"/><stop offset=".62" stop-color="#9aa4ae"/><stop offset=".8" stop-color="#c4cbd2"/><stop offset="1" stop-color="#7c8792"/></linearGradient>
+<linearGradient id="zH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a949e"/><stop offset=".35" stop-color="#eef1f4"/><stop offset=".6" stop-color="#c3cad1"/><stop offset="1" stop-color="#7c8792"/></linearGradient>
+<linearGradient id="zT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c6cdd4"/></linearGradient>
+<linearGradient id="zD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3acb6"/><stop offset="1" stop-color="#68727d"/></linearGradient>
+<linearGradient id="kV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d626a"/><stop offset=".35" stop-color="#2b2e34"/><stop offset=".72" stop-color="#151719"/><stop offset="1" stop-color="#33373e"/></linearGradient>
+<linearGradient id="kT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d737c"/><stop offset="1" stop-color="#34383f"/></linearGradient>
+<linearGradient id="wV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#f1eee6"/><stop offset=".8" stop-color="#d5d0c2"/><stop offset="1" stop-color="#e9e5da"/></linearGradient>
+<linearGradient id="aF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".5" stop-color="#d3d9df"/><stop offset="1" stop-color="#b4bcc5"/></linearGradient>
+<radialGradient id="shd"><stop offset="0" stop-color="#2b2620" stop-opacity=".24"/><stop offset="1" stop-color="#2b2620" stop-opacity="0"/></radialGradient>
+</defs>`;
+const R2=Math.PI/180,f1=n=>n.toFixed(1),pts=a=>a.map(p=>f1(p[0])+','+f1(p[1])).join(' ');
+const shd=(cx,cy,rx,ry)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#shd)"/>`;
+/* hex nut seen from above-front; returns sides + top */
+const nut3=(cx,cy,r,h,k=.5)=>{const v=i=>[cx+r*Math.cos(i*60*R2),cy+r*Math.sin(i*60*R2)*k];let s='';
+ for(let i=0;i<6;i++){const m=i*60+30;if(Math.sin(m*R2)<=0)continue;const a=v(i),b=v(i+1);
+  const f=m===90?'url(#zV)':m===30?'url(#zD)':'#e7ebef';s+=`<polygon points="${pts([a,b,[b[0],b[1]+h],[a[0],a[1]+h]])}" fill="${f}" stroke="#5b616b" stroke-width="1.2" stroke-linejoin="round"/>`}
+ return s+`<polygon points="${pts([0,1,2,3,4,5].map(v))}" fill="url(#zT)" stroke="#5b616b" stroke-width="1.2" stroke-linejoin="round"/>`};
+const hole3=(cx,cy,r,k=.5)=>`<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*k}" fill="#25282e"/><ellipse cx="${cx}" cy="${cy+r*k*.25}" rx="${r*.82}" ry="${r*k*.7}" fill="none" stroke="#5a616b" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M${cx-r} ${cy}A${r} ${r*k} 0 0 1 ${cx+r} ${cy}" fill="none" stroke="#0e0f12" stroke-width="2"/>`;
+/* toothed lock washer ring */
+const teeth3=(cx,cy,ro,ri,n,k=.5)=>pts(Array.from({length:n*2},(_,i)=>{const r=i%2?ri:ro,a=(i*180/n+8)*R2;return[cx+r*Math.cos(a),cy+r*Math.sin(a)*k]}));
+/* vertical-axis cylinder */
+const cylV=(cx,cy,rx,ry,h,side,top,st='#5b616b')=>`<path d="M${cx-rx} ${cy}V${cy+h}A${rx} ${ry} 0 0 0 ${cx+rx} ${cy+h}V${cy}Z" fill="${side}" stroke="${st}" stroke-width="1.2"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${top}" stroke="${st}" stroke-width="1.2"/>`;
+/* horizontal-axis cylinder (left end face shows) */
+const cylH=(x1,x2,cy,ry,ex,side,end,st='#5b616b',o=1)=>`<g opacity="${o}"><path d="M${x1} ${cy-ry}H${x2}A${ex} ${ry} 0 0 1 ${x2} ${cy+ry}H${x1}Z" fill="${side}" stroke="${st}" stroke-width="1.2"/><ellipse cx="${x1}" cy="${cy}" rx="${ex}" ry="${ry}" fill="${end}" stroke="${st}" stroke-width="1.2"/></g>`;
+/* square shaft, horizontal */
+const bar=(x1,x2,y,s=22,d=9)=>`<path d="M${x1} ${y}l${d} ${-d*.8}H${x2+d}l${-d} ${d*.8}z" fill="url(#zT)" stroke="#5b616b"/><rect x="${x1}" y="${y}" width="${x2-x1}" height="${s}" fill="url(#zV)" stroke="#5b616b"/><path d="M${x2} ${y}l${d} ${-d*.8}v${s}l${-d} ${d*.8}z" fill="url(#zD)" stroke="#5b616b"/><path d="M${x1+4} ${y+5}H${x2-4}" stroke="#fff" stroke-width="2" opacity=".7"/>`;
+/* button-head star screw, side view, head on the left at x */
+const screw2=(x,y,len,s=1)=>{const p=6,n=Math.floor((len-8)/p),e=n*p,T=[],B=[];let th='';
+ for(let i=0;i<n;i++){T.push([i*p+3,-17.5],[i*p+6,-13.5]);B.push([i*p+3,17.5],[i*p+6,13.5]);th+=`<path d="M${i*p+3} -17.5L${i*p+6} 17.5" stroke="#f7f9fb" stroke-width="1.6"/><path d="M${i*p+6} -13.5L${i*p+9} 13.5" stroke="#7d8792" stroke-width="1.3"/>`}
+ const out=[[0,-15],...T,[e+6,-9],[e+6,9],...B.reverse(),[0,15]];
+ return `<g transform="translate(${x} ${y}) scale(${s})"><polygon points="${pts(out)}" fill="url(#zV)" stroke="#5b616b" stroke-width="1.2" stroke-linejoin="round"/>${th}<path d="M0 -36V36H-5C-24 34 -31 18 -31 0C-31 -18 -24 -34 -5 -36Z" fill="url(#zV)" stroke="#5b616b" stroke-width="1.2"/><path d="M-6 -30C-20 -27 -25 -14 -25 -2" stroke="#fff" stroke-width="3" fill="none" opacity=".8" stroke-linecap="round"/></g>`};
+const lobe=(cx,cy,r)=>{const P=[];for(let i=0;i<12;i++){const a=(i*30-90)*R2,q=i%2?r*.62:r;P.push([cx+q*Math.cos(a),cy+q*Math.sin(a)])}return `<polygon points="${pts(P)}" fill="#1c1f24" stroke="#1c1f24" stroke-width="3" stroke-linejoin="round"/>`};
+const headEnd=(cx,cy,r)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#zT)" stroke="#5b616b" stroke-width="1.2"/><circle cx="${cx}" cy="${cy}" r="${r*.78}" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>${lobe(cx,cy,r*.42)}`;
+/* aluminum strip face with square holes */
+const strip=(x,y,w,h,rows,pitch=25)=>{let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="url(#aF)" stroke="#9aa3ad"/><path d="M${x} ${y+2}H${x+w}" stroke="#fff" stroke-width="2" opacity=".8"/>`;
+ rows.forEach(ry=>{for(let i=0;x+12+i*pitch+11<x+w;i++)s+=`<rect x="${x+12+i*pitch}" y="${ry}" width="11" height="11" fill="#1d2025"/><path d="M${x+12+i*pitch} ${ry+11}h11V${ry}" stroke="#e9edf0" stroke-width="1.2" fill="none"/>`});return s};
+
 const PD={
-screw:()=>[`${STL}${screwSide(150,120,250)}<path d="M108 160L80 190" stroke="var(--soft)" stroke-width="2" stroke-dasharray="4 4"/><circle cx="62" cy="212" r="34" fill="url(#stlV)" stroke="#5b616b"/><polygon points="${starP(62,212,17,10)}" fill="#22252b"/>`,
- `${co(118,96,150,40,'Head',PCOL.red)}${co(300,104,330,40,'Threads',PCOL.blue)}${dim(150,400,190,'Length',PCOL.green)}${co(92,212,120,232,'Star hole: T15 key',PCOL.amber)}`],
-keps:()=>[`${STL}<polygon points="${starP(140,128,66,58,20)}" fill="#c9cfd6" stroke="#7d8691"/><polygon points="${hexP(140,128,52)}" fill="url(#stlV)" stroke="#5b616b"/><circle cx="140" cy="128" r="22" fill="#2a2e35"/><circle cx="140" cy="128" r="17" fill="none" stroke="#6f7882" stroke-width="3" stroke-dasharray="3 3"/>
- <rect x="300" y="92" width="96" height="42" fill="url(#stlV)" stroke="#5b616b"/><path d="M332 92v42M364 92v42" stroke="#6f7882"/><rect x="290" y="134" width="116" height="9" fill="#c9cfd6" stroke="#7d8691"/>${Array.from({length:14},(_,i)=>`<path d="M${292+i*8} 143l4 9l4 -9" fill="#9aa3ad"/>`).join('')}`,
- `${co(148,120,250,36,'Threads fit the screw',PCOL.blue)}${co(104,166,40,232,'6 sides: use a wrench',PCOL.amber)}${co(384,150,270,212,'Teeth bite the metal',PCOL.green)}`],
-nylock:()=>[`${STL}<polygon points="${hexP(140,128,56)}" fill="url(#stlV)" stroke="#5b616b"/><circle cx="140" cy="128" r="32" fill="#f3f1e6" stroke="#c9c4ad"/><circle cx="140" cy="128" r="17" fill="#2a2e35"/>
- <rect x="300" y="112" width="96" height="42" fill="url(#stlV)" stroke="#5b616b"/><path d="M332 112v42M364 112v42" stroke="#6f7882"/><path d="M308 112V92q0-8 8-8h64q8 0 8 8v20z" fill="url(#stlV)" stroke="#5b616b"/><rect x="314" y="80" width="68" height="7" rx="3" fill="#f3f1e6"/>`,
- `${co(162,110,250,36,'Nylon ring grips the screw',PCOL.blue)}${co(388,86,450,206,'Won’t shake loose',PCOL.green,1)}${co(100,170,250,240,'6 sides: use a wrench',PCOL.amber,1)}`],
-standoff:()=>[`${STL}<rect x="110" y="104" width="270" height="14" fill="#eef1f4" stroke="#5b616b"/><rect x="110" y="118" width="270" height="26" fill="#b9c0c8" stroke="#5b616b"/><rect x="110" y="144" width="270" height="14" fill="#7d8691" stroke="#5b616b"/><path d="M380 104l10 9v36l-10 9z" fill="#5b616b"/>
- <polygon points="${hexP(54,131,30,30)}" fill="url(#stlV)" stroke="#5b616b"/><circle cx="54" cy="131" r="10" fill="#2a2e35"/><path d="M86 131H104" stroke="var(--soft)" stroke-width="2" stroke-dasharray="4 4"/>${screwSide(438,131,36,.55).replace('translate(438 131) scale(.55)','translate(470 131) scale(-.55 .55)')}`,
- `${co(54,131,120,40,'Threaded hole in both ends',PCOL.blue)}${dim(110,380,84,'Length',PCOL.green)}${co(240,152,250,214,'Hold it with a wrench',PCOL.amber)}`],
-shaft:()=>[`${STL}<path d="M30 120l14 -12h260l-14 12z" fill="#eef1f4" stroke="#5b616b"/><rect x="30" y="120" width="260" height="26" fill="url(#stlV)" stroke="#5b616b"/><path d="M290 120l14 -12v26l-14 12z" fill="#7d8691" stroke="#5b616b"/>
- ${gearAt(392,112,36,'url(#gearP)',1.5)}<rect x="381" y="101" width="22" height="22" fill="#050607"/><rect x="384" y="104" width="16" height="16" fill="#c9cfd6"/>`,
- `${co(297,127,230,50,'Square on all sides',PCOL.red,1)}${co(392,112,300,232,'Turns the gear with it',PCOL.green,1)}${co(120,146,40,190,'Cut it to any length',PCOL.amber)}`],
-collar:()=>[`${STL}<rect x="150" y="70" width="26" height="124" rx="6" fill="url(#gearP)" stroke="#5b616b"/><path d="M30 122l10 -8h400l-10 8z" fill="#eef1f4"/><rect x="30" y="122" width="400" height="22" fill="url(#stlV)" stroke="#5b616b"/>
- <rect x="182" y="94" width="48" height="76" rx="6" fill="url(#stlH)" stroke="#5b616b"/><rect x="200" y="82" width="12" height="14" fill="#2a2e35"/><path d="M206 80V34H140" fill="none" stroke="#8d96a1" stroke-width="11" stroke-linejoin="round"/><path d="M206 80V34H140" fill="none" stroke="#3a3e45" stroke-width="7" stroke-linejoin="round"/>`,
- `${co(212,88,236,52,'Small screw clamps the shaft',PCOL.blue)}${co(200,166,230,226,'Stops parts sliding off',PCOL.green,1)}`],
-bearing:()=>[`<rect x="30" y="60" width="420" height="140" rx="4" fill="url(#al)" stroke="#8d96a1"/>${Array.from({length:16},(_,i)=>`<rect x="${44+i*25}" y="72" width="11" height="11" fill="#15171b"/><rect x="${44+i*25}" y="178" width="11" height="11" fill="#15171b"/>`).join('')}
- <rect x="140" y="104" width="200" height="52" rx="10" fill="#26292e" stroke="#5b616b" stroke-width="2"/><circle cx="240" cy="130" r="17" fill="#0b0c0e"/><rect x="232" y="122" width="16" height="16" fill="#c9cfd6"/>${[170,310].map(x=>`<circle cx="${x}" cy="130" r="11" fill="url(#hub)" stroke="#0b0c0e"/><polygon points="${starP(x,130,6,3.5)}" fill="#1b1d21"/>`).join('')}`,
- `${co(240,118,290,32,'Round hole: shaft spins smoothly',PCOL.blue,1)}${co(310,138,250,232,'Screws hold it to the metal',PCOL.amber)}`],
-spacer:()=>[`${STL}<rect x="70" y="40" width="20" height="180" fill="url(#alH)" stroke="#8d96a1"/><rect x="390" y="40" width="20" height="180" fill="url(#alH)" stroke="#8d96a1"/><rect x="40" y="122" width="400" height="18" fill="url(#stlV)" stroke="#5b616b"/>
- <rect x="226" y="56" width="28" height="150" rx="6" fill="url(#gearP)" stroke="#5b616b"/><rect x="92" y="114" width="132" height="34" rx="5" fill="#f3f1e6" stroke="#c9c4ad"/><path d="M136 114v34M180 114v34" stroke="#c9c4ad"/><rect x="256" y="114" width="132" height="34" rx="5" fill="#2a2d33" stroke="#5b616b"/><path d="M300 114v34M344 114v34" stroke="#5b616b"/>`,
+screw:()=>[`${PZ}${shd(275,168,175,12)}${screw2(150,120,252)}<path d="M112 160L86 186" stroke="var(--soft)" stroke-width="2" stroke-dasharray="4 4"/>${headEnd(62,212,32)}`,
+ `${co(132,96,150,40,'Head',PCOL.red)}${co(300,104,330,40,'Threads',PCOL.blue)}${dim(150,402,190,'Length',PCOL.green)}${co(90,212,120,232,'Star hole: T15 key',PCOL.amber)}`],
+keps:()=>[`${PZ}${shd(150,168,92,20)}<polygon points="${teeth3(150,150,74,62,14)}" transform="translate(0 5)" fill="#7f8993"/><polygon points="${teeth3(150,150,74,62,14)}" fill="#cfd5db" stroke="#7d8691" stroke-width="1.2" stroke-linejoin="round"/>
+ ${nut3(150,110,58,34)}${hole3(150,110,23)}
+ ${shd(348,160,70,8)}<rect x="300" y="96" width="96" height="40" fill="url(#zV)" stroke="#5b616b"/><path d="M332 96v40M364 96v40" stroke="#7d8792"/><rect x="292" y="136" width="112" height="7" fill="#cfd5db" stroke="#7d8691"/>${Array.from({length:14},(_,i)=>`<path d="M${293+i*8} 143l4 ${i%2?7:9}l4 -${i%2?7:9}" fill="#9aa3ad" stroke="#7d8691" stroke-width=".8"/>`).join('')}`,
+ `${co(150,110,250,36,'Threads fit the screw',PCOL.blue)}${co(150,152,40,232,'6 sides: use a wrench',PCOL.amber)}${co(384,150,270,212,'Teeth bite the metal',PCOL.green)}`],
+nylock:()=>[`${PZ}${shd(150,170,86,18)}${nut3(150,122,56,32)}${cylV(150,106,40,20,16,'url(#zV)','url(#zT)')}<ellipse cx="150" cy="106" rx="27" ry="13.5" fill="url(#wV)" stroke="#bdb6a3"/><ellipse cx="150" cy="106" rx="15" ry="7.5" fill="#25282e"/>
+ ${shd(348,168,64,7)}<rect x="300" y="116" width="96" height="42" fill="url(#zV)" stroke="#5b616b"/><path d="M332 116v42M364 116v42" stroke="#7d8792"/><path d="M308 116V96q0-8 8-8h64q8 0 8 8v20z" fill="url(#zV)" stroke="#5b616b"/><rect x="316" y="84" width="64" height="6" rx="3" fill="url(#wV)" stroke="#bdb6a3" stroke-width=".8"/>`,
+ `${co(166,104,250,36,'Nylon ring grips the screw',PCOL.blue)}${co(388,90,450,206,'Won’t shake loose',PCOL.green,1)}${co(150,166,250,240,'6 sides: use a wrench',PCOL.amber,1)}`],
+standoff:()=>[`${PZ}${shd(262,172,160,9)}<rect x="120" y="100" width="280" height="16" fill="url(#zT)" stroke="#5b616b"/><rect x="120" y="116" width="280" height="30" fill="url(#zV)" stroke="#5b616b"/><rect x="120" y="146" width="280" height="16" fill="url(#zD)" stroke="#5b616b"/><path d="M124 104H396" stroke="#fff" stroke-width="2" opacity=".8"/><path d="M400 100l8 8v46l-8 8z" fill="#7c8792" stroke="#5b616b"/>
+ <polygon points="120,100 108,113 108,149 120,162 132,149 132,113" fill="url(#zT)" stroke="#5b616b"/><ellipse cx="120" cy="131" rx="7" ry="13" fill="#25282e"/><ellipse cx="121" cy="131" rx="5" ry="10" fill="none" stroke="#5a616b" stroke-dasharray="3 2"/>${screw2(40,131,40,.55)}<path d="M66 131H100" stroke="var(--soft)" stroke-width="2" stroke-dasharray="4 4"/>`,
+ `${co(120,131,150,40,'Threaded hole in both ends',PCOL.blue)}${dim(120,400,84,'Length',PCOL.green)}${co(260,154,250,214,'Hold it with a wrench',PCOL.amber)}`],
+shaft:()=>[`${PZ}${shd(170,160,150,8)}${bar(30,292,120,26,14)}
+ ${gearAt(392,112,36,'url(#gearP)',1.5)}<rect x="381" y="101" width="22" height="22" fill="#050607"/><rect x="384" y="104" width="16" height="16" fill="url(#zT)"/>`,
+ `${co(300,127,230,50,'Square on all sides',PCOL.red,1)}${co(392,112,300,232,'Turns the gear with it',PCOL.green,1)}${co(120,146,40,190,'Cut it to any length',PCOL.amber)}`],
+collar:()=>[`${PZ}${shd(240,184,200,9)}<rect x="152" y="72" width="24" height="120" rx="5" fill="url(#gearP)" stroke="#5b616b"/>${bar(220,440,122,22,10)}
+ ${cylH(194,240,133,42,13,'url(#zV)','url(#zT)')}<ellipse cx="194" cy="133" rx="9" ry="30" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>
+ <ellipse cx="220" cy="93" rx="9" ry="3.5" fill="#25282e"/><polygon points="${pts(Array.from({length:6},(_,i)=>[220+5*Math.cos(i*60*R2),93+2*Math.sin(i*60*R2)]))}" fill="#0e0f12"/>${bar(30,196,122,22,10)}`,
+ `${co(220,93,236,44,'Small screw clamps the shaft',PCOL.blue)}${co(200,168,230,228,'Stops parts sliding off',PCOL.green,1)}`],
+bearing:()=>[`${PZ}${strip(30,62,420,138,[74,175])}${shd(240,166,128,14)}
+ <rect x="128" y="112" width="224" height="40" rx="18" fill="url(#kV)" stroke="#0b0c0e"/><rect x="128" y="104" width="224" height="40" rx="18" fill="url(#kT)" stroke="#0b0c0e"/>
+ ${[160,240,320].map(x=>cylV(x,118,25,15,9,'url(#kV)','url(#kT)','#0b0c0e')).join('')}<path d="M186 118H214M266 118H294" stroke="#7a8089" stroke-width="3" stroke-linecap="round"/>
+ <ellipse cx="240" cy="118" rx="14" ry="8.5" fill="#0b0c0e"/><rect x="233" y="111" width="14" height="13" fill="url(#zT)" stroke="#5b616b"/>
+ ${[160,320].map(x=>`<ellipse cx="${x}" cy="117" rx="13" ry="8" fill="url(#zT)" stroke="#5b616b"/>${lobe(x,117,5).replace('<polygon','<polygon transform="translate('+x+' 117) scale(1 .62) translate(-'+x+' -117)"')}`).join('')}`,
+ `${co(240,118,290,32,'Round hole: shaft spins smoothly',PCOL.blue,1)}${co(320,124,250,232,'Screws hold it to the metal',PCOL.amber)}`],
+spacer:()=>[`${PZ}<rect x="70" y="40" width="20" height="180" fill="url(#alH)" stroke="#8d96a1"/><rect x="390" y="40" width="20" height="180" fill="url(#alH)" stroke="#8d96a1"/>${bar(40,440,121,18,6)}
+ <rect x="226" y="56" width="28" height="150" rx="6" fill="url(#gearP)" stroke="#5b616b"/>
+ ${[92,136,180].map(x=>cylH(x+4,x+44,131,19,5,'url(#wV)','#fbfaf6','#c9c4ad',.92)).join('')}${[256,300,344].map(x=>cylH(x+4,x+44,131,19,5,'url(#kV)','url(#kT)','#0b0c0e')).join('')}`,
  `${co(158,131,170,40,'Fills the gap',PCOL.green)}${co(240,70,310,40,'Gear stays lined up',PCOL.blue)}${co(322,140,300,234,'Slides on the shaft',PCOL.amber,1)}`],
-cchannel:()=>{const row=(y,c,n=16)=>Array.from({length:n},(_,i)=>`<rect x="${70+i*22}" y="${y}" width="10" height="10" fill="#15171b"/>`).join('')+`<rect x="56" y="${y-8}" width="370" height="26" rx="3" fill="none" stroke="${c}" stroke-width="3"/>`;
- return [`<text x="240" y="44" text-anchor="middle" font-family="Barlow" font-weight="800" font-size="34"><tspan fill="${PCOL.blue}">1</tspan><tspan fill="var(--soft)"> × </tspan><tspan fill="${PCOL.green}">2</tspan><tspan fill="var(--soft)"> × </tspan><tspan fill="${PCOL.blue}">1</tspan><tspan fill="var(--soft)"> × </tspan><tspan fill="${PCOL.red}">25</tspan></text>
- <rect x="56" y="70" width="370" height="118" fill="url(#al)" opacity=".55"/>${row(80,PCOL.blue)}${row(112,PCOL.green)}${row(132,PCOL.green)}${row(164,PCOL.blue)}<text x="440" y="132" font-family="Barlow" font-weight="800" font-size="22" fill="var(--soft)">…</text>`,
- `${T(48,89,'side','end',700,PCOL.blue)}${T(48,131,'bottom','end',700,PCOL.green)}${T(48,173,'side','end',700,PCOL.blue)}<path d="M56 212H426" stroke="${PCOL.red}" stroke-width="3" marker-end="url(#ah)"/>${T(240,240,'25 holes long','middle',700,PCOL.red)}`]}
+washer:()=>{const w=(cx,cy,rx,ry,t,hr,top,side,st,o=1)=>`<g opacity="${o}">${shd(cx,cy+t+10,rx+10,ry*.5)}<ellipse cx="${cx}" cy="${cy+t}" rx="${rx}" ry="${ry}" fill="${side}" stroke="${st}"/><rect x="${cx-rx}" y="${cy}" width="${rx*2}" height="${t}" fill="${side}"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${top}" stroke="${st}"/><ellipse cx="${cx}" cy="${cy}" rx="${hr}" ry="${hr*ry/rx}" fill="#2a2e35"/><path d="M${cx-hr} ${cy}A${hr} ${hr*ry/rx} 0 0 0 ${cx+hr} ${cy}" fill="none" stroke="${side}" stroke-width="${Math.min(t,4)}"/></g>`;
+ return [`${PZ}${w(105,118,56,24,3,19,'url(#zT)','#8e98a3','#5b616b')}${w(240,114,46,20,9,17,'url(#wV)','#cfc9b8','#bdb6a3')}${w(375,118,60,26,3,19,'#f4f6f3','#d9dcd6','#c2c6bd',.95)}
+ ${T(105,190,'steel','middle',700)}${T(240,190,'nylon','middle',700)}${T(375,190,'Teflon','middle',700)}`,
+ `${co(240,108,240,44,'Goes between moving parts',PCOL.green)}${co(105,118,40,232,'Thin and strong',PCOL.blue)}${co(375,118,300,232,'Slippery: less rubbing',PCOL.amber)}`]},
+zip:()=>[`${PZ}${strip(36,136,410,58,[160])}${shd(240,206,200,8)}
+ <path d="M30 150H360C392 150 404 140 416 118" fill="none" stroke="#15171a" stroke-width="16" stroke-linecap="round"/><path d="M30 146H360C388 146 400 137 411 117" fill="none" stroke="#4a4f57" stroke-width="3" stroke-linecap="round"/><rect x="404" y="92" width="30" height="26" rx="4" fill="url(#kT)" stroke="#0b0c0e" transform="rotate(-28 419 105)"/>
+ ${[150,290].map(x=>`<rect x="${x-5}" y="138" width="10" height="58" rx="2" fill="url(#kV)" stroke="#0b0c0e"/><path d="M${x-3} 144v46" stroke="#5d636b" stroke-width="1" stroke-dasharray="2 2"/><rect x="${x-11}" y="124" width="22" height="18" rx="3" fill="url(#kT)" stroke="#0b0c0e"/><rect x="${x-4}" y="129" width="8" height="5" fill="#0b0c0e"/><path d="M${x+11} 131h8" stroke="#1a1c20" stroke-width="5" stroke-linecap="square"/>`).join('')}
+ ${T(240,232,'zip-tie along the frame','middle',700)}`,
+ `${co(150,124,100,40,'Locking head',PCOL.red)}${co(290,170,236,48,'Strap wraps the frame',PCOL.blue)}`],
+cchannel:()=>{const X=58,Y=196,P=(l,d,h)=>[X+l*13.4+d*7,Y-d*23-h*22],q=pts;
+ const face=(c,f)=>`<polygon points="${q(c)}" fill="${f}" stroke="#8d96a1" stroke-width="1.1" stroke-linejoin="round"/>`;
+ const sq=(l,d,h,top)=>{const s=.19,c=top?[P(l-s,d-s,h),P(l+s,d-s,h),P(l+s,d+s,h),P(l-s,d+s,h)]:[P(l-s,d,h-s),P(l+s,d,h-s),P(l+s,d,h+s),P(l-s,d,h+s)];return `<polygon points="${q(c)}" fill="#1d2025"/>`};
+ let top=face([P(0,0,1),P(25,0,1),P(25,2,1),P(0,2,1)],'url(#aF)'),front=face([P(0,0,0),P(25,0,0),P(25,0,1),P(0,0,1)],'#c9d0d7');
+ for(let i=0;i<25;i++){top+=sq(i+.5,.5,1,1)+sq(i+.5,1.5,1,1);front+=sq(i+.5,0,.5,0)}
+ const t=.09,end=face([[0,0],[0,1],[2,1],[2,0],[2-t,0],[2-t,1-t],[t,1-t],[t,0]].map(([d,h])=>P(25,d,h)),'#8e98a3');
+ const hl=`<path d="M${q([P(0,0,1),P(25,0,1)]).replace(' ',' L')}" stroke="#fff" stroke-width="2" opacity=".9"/>`;
+ return [`${PZ}<text x="240" y="40" text-anchor="middle" font-family="Barlow" font-weight="800" font-size="32"><tspan fill="${PCOL.blue}">1</tspan><tspan fill="var(--soft)"> × </tspan><tspan fill="${PCOL.green}">2</tspan><tspan fill="var(--soft)"> × </tspan><tspan fill="${PCOL.blue}">1</tspan><tspan fill="var(--soft)"> × </tspan><tspan fill="${PCOL.red}">25</tspan></text>
+ ${shd(265,204,205,9)}${top}${front}${end}${hl}`,
+ `${T(P(0,1,1)[0]-8,P(0,1,1)[1]+5,'bottom','end',700,PCOL.green)}${T(P(0,0,.5)[0]-8,P(0,0,.5)[1]+5,'side','end',700,PCOL.blue)}${T(P(25,2,.5)[0]+8,P(25,2,.5)[1]+5,'side','start',700,PCOL.blue)}<path d="M${X} 222H${X+335}" stroke="${PCOL.red}" stroke-width="3" marker-end="url(#ah)"/>${T(X+168,248,'25 holes long','middle',700,PCOL.red)}`]}
 };
+
+/* ===== accurate part pictures v3 (drawn from VEX product reference photos) ===== */
+{
+const QD=`<defs>
+<linearGradient id="qz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfefe"/><stop offset=".3" stop-color="#dfe4e9"/><stop offset=".62" stop-color="#9aa4ae"/><stop offset=".8" stop-color="#c4cbd2"/><stop offset="1" stop-color="#7c8792"/></linearGradient>
+<linearGradient id="qzh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a949e"/><stop offset=".35" stop-color="#eef1f4"/><stop offset=".6" stop-color="#c3cad1"/><stop offset="1" stop-color="#7c8792"/></linearGradient>
+<linearGradient id="qa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".5" stop-color="#d3d9df"/><stop offset="1" stop-color="#b4bcc5"/></linearGradient>
+<linearGradient id="qk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3f46"/><stop offset="1" stop-color="#1d1f23"/></linearGradient>
+<linearGradient id="qkt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b6068"/><stop offset="1" stop-color="#383c43"/></linearGradient>
+<linearGradient id="qks" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a1c20"/><stop offset="1" stop-color="#101114"/></linearGradient>
+<linearGradient id="qcy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5f67"/><stop offset=".3" stop-color="#2b2e34"/><stop offset=".75" stop-color="#141518"/><stop offset="1" stop-color="#34383e"/></linearGradient>
+<linearGradient id="qbl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb6f2"/><stop offset=".3" stop-color="#2f78d6"/><stop offset=".75" stop-color="#1c4f9c"/><stop offset="1" stop-color="#2d66b8"/></linearGradient>
+<linearGradient id="qw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#f1eee6"/><stop offset=".8" stop-color="#d5d0c2"/><stop offset="1" stop-color="#e9e5da"/></linearGradient>
+<linearGradient id="qy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dd8a"/><stop offset=".5" stop-color="#c99a2e"/><stop offset="1" stop-color="#8e6a1c"/></linearGradient>
+<linearGradient id="qg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fbf73"/><stop offset="1" stop-color="#14803f"/></linearGradient>
+<linearGradient id="qr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a5f"/><stop offset="1" stop-color="#b3121b"/></linearGradient>
+<linearGradient id="qscr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d6fd0"/><stop offset="1" stop-color="#173c7a"/></linearGradient>
+<radialGradient id="qsh"><stop offset="0" stop-color="#2b2620" stop-opacity=".28"/><stop offset="1" stop-color="#2b2620" stop-opacity="0"/></radialGradient>
+<radialGradient id="qlens" cx=".35" cy=".35"><stop offset="0" stop-color="#6c7a8c"/><stop offset=".4" stop-color="#1b2230"/><stop offset="1" stop-color="#050608"/></radialGradient>
+</defs>`;
+const R=Math.PI/180,F=n=>(+n).toFixed(1),PT=a=>a.map(p=>F(p[0])+','+F(p[1])).join(' ');
+const L=(x,y,t,c='var(--soft)',a='middle',s=13)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-family="Barlow" font-weight="700" font-size="${s}" fill="${c}">${t}</text>`;
+const SH=(cx,cy,rx,ry=6)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#qsh)"/>`;
+/* 3/4 box: front face, top and right side */
+const BX=(x,y,w,h,d,f='url(#qk)',t='url(#qkt)',s='url(#qks)',st='#0b0c0e',rx=3)=>{const dx=d*.8,dy=d*.6;return `<polygon points="${PT([[x,y],[x+dx,y-dy],[x+w+dx,y-dy],[x+w,y]])}" fill="${t}" stroke="${st}" stroke-linejoin="round"/><polygon points="${PT([[x+w,y],[x+w+dx,y-dy],[x+w+dx,y+h-dy],[x+w,y+h]])}" fill="${s}" stroke="${st}" stroke-linejoin="round"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" stroke="${st}"/>`};
+/* V5 Smart Port socket (front view) */
+const PORT=(x,y,w=13,h=10)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="#050607" stroke="#4a4f57" stroke-width=".8"/><rect x="${x+2}" y="${y+2}" width="${w-4}" height="${h-5}" fill="#23262b"/><rect x="${x+w/2-2}" y="${y+h-3}" width="4" height="2" fill="#050607"/>`;
+/* the same socket seen on a right-side face */
+const PORTS=(x,y,d=1)=>`<polygon points="${PT([[x,y],[x+6*d,y-4.5*d],[x+6*d,y+6-4.5*d],[x,y+6]])}" fill="#050607" stroke="#4a4f57" stroke-width=".7"/>`;
+const SQH=(x,y,s=6,c='#1d2025')=>`<rect x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" fill="${c}"/>`;
+const BRASS=(x,y,r=4.5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#qy)" stroke="#5c4410" stroke-width=".7"/><circle cx="${x}" cy="${y}" r="${r*.45}" fill="#2a1f08"/>`;
+const SQSH=(x,y,s,c='url(#qz)')=>`<rect x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" fill="${c}" stroke="#5b616b" stroke-width=".8"/>`;
+/* cylinders */
+const CV=(cx,cy,rx,ry,h,side,top,st='#5b616b')=>`<path d="M${cx-rx} ${cy}V${cy+h}A${rx} ${ry} 0 0 0 ${cx+rx} ${cy+h}V${cy}Z" fill="${side}" stroke="${st}"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${top}" stroke="${st}"/>`;
+const CH=(x1,x2,cy,ry,ex,side,end,st='#5b616b')=>`<path d="M${x1} ${cy-ry}H${x2}A${ex} ${ry} 0 0 1 ${x2} ${cy+ry}H${x1}Z" fill="${side}" stroke="${st}"/><ellipse cx="${x1}" cy="${cy}" rx="${ex}" ry="${ry}" fill="${end}" stroke="${st}"/>`;
+const BAR=(x1,x2,y,s=10,d=5)=>`<path d="M${x1} ${y}l${d} ${-d*.8}H${x2+d}l${-d} ${d*.8}z" fill="#f4f6f8" stroke="#5b616b" stroke-width=".8"/><rect x="${x1}" y="${y}" width="${x2-x1}" height="${s}" fill="url(#qz)" stroke="#5b616b" stroke-width=".8"/><path d="M${x2} ${y}l${d} ${-d*.8}v${s}l${-d} ${d*.8}z" fill="#8e98a3" stroke="#5b616b" stroke-width=".8"/>`;
+/* aluminum strip with square holes, oblique */
+const STRIP=(x,y,n,p=14,h=14,c='url(#qa)')=>`<rect x="${x}" y="${y}" width="${n*p}" height="${h}" rx="1.5" fill="${c}" stroke="#8d96a1"/>${Array.from({length:n},(_,i)=>SQH(x+p/2+i*p,y+h/2,p*.36)).join('')}<path d="M${x+1} ${y+1.5}H${x+n*p-1}" stroke="#fff" stroke-width="1.2" opacity=".8"/>`;
+const gear=(x,y,n,r,f='url(#qg)',st='#0d5a2b')=>`<g transform="translate(${x} ${y})"><path d="${gearPath(n,r)}" fill="${f}" stroke="${st}" stroke-width="1"/><circle r="${r*.72}" fill="none" stroke="${st}" stroke-width="1" opacity=".5"/>${r>20?Array.from({length:6},(_,i)=>`<circle cx="${F(Math.cos(i*60*R)*r*.48)}" cy="${F(Math.sin(i*60*R)*r*.48)}" r="${F(r*.13)}" fill="${st}" opacity=".55"/>`).join(''):''}<circle r="${Math.max(4,r*.2)}" fill="${st}" opacity=".7"/>${SQSH(0,0,Math.max(4,r*.16),'#0b0c0e')}</g>`;
+/* 3-wire cable trailing from a point */
+const W3=(x,y,dx,dy)=>`<path d="M${x} ${y}c${dx*.4} 0 ${dx*.5} ${dy} ${dx} ${dy}" fill="none" stroke="#e8e8e8" stroke-width="2.4"/><path d="M${x} ${y+2.6}c${dx*.4} 0 ${dx*.5} ${dy} ${dx} ${dy}" fill="none" stroke="#d22630" stroke-width="2.4"/><path d="M${x} ${y+5.2}c${dx*.4} 0 ${dx*.5} ${dy} ${dx} ${dy}" fill="none" stroke="#1a1c20" stroke-width="2.4"/>`;
+/* Smart Cable plug: clear RJ-style body with gold contacts */
+const PLUG=(x,y,a=0)=>`<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-1" y="-6" width="20" height="12" rx="2" fill="#e9f1f7" fill-opacity=".85" stroke="#9fb3c4"/>${[0,1,2,3].map(i=>`<rect x="14" y="${-4.5+i*2.6}" width="4" height="1.4" fill="#d6a531"/>`).join('')}<path d="M2 -6l-5 -3" stroke="#9fb3c4" stroke-width="2"/></g>`;
+const CABLE=(d)=>`<path d="${d}" fill="none" stroke="#141518" stroke-width="5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#4a4f57" stroke-width="1.2" stroke-linecap="round" transform="translate(0 -1.2)"/>`;
+
+/* ---- main bodies ---- */
+const MOTOR=(x,y,s=1,cart='#1e9d4f',half=0)=>{const w=74,h=80,d=half?16:30;return `<g transform="translate(${x} ${y}) scale(${s})">${SH(w/2+12,h+6,w*.75,7)}${BX(0,0,w,h,d,'url(#qk)','url(#qkt)','url(#qks)','#0b0c0e',6)}
+ ${Array.from({length:half?3:6},(_,i)=>`<polygon points="${PT([[w+3+i*3.4,6-i*2.6],[w+5.2+i*3.4,4.4-i*2.6],[w+5.2+i*3.4,h-18-i*2.6],[w+3+i*3.4,h-16-i*2.6]])}" fill="#050607"/>`).join('')}
+ ${PORTS(w+d*.8-9,h-18-d*.6+4)}<circle cx="${w+d*.8-4}" cy="${h-24-d*.6+4}" r="1.8" fill="#ff4d55"/>
+ ${[[12,12],[w-12,12],[12,h-12],[w-12,h-12]].map(([a,b])=>BRASS(a,b)).join('')}
+ <circle cx="${w/2}" cy="${h/2}" r="25" fill="#16181b" stroke="#3a3e45" stroke-width="1.5"/>${half?`<circle cx="${w/2}" cy="${h/2}" r="17" fill="#2c3036" stroke="#4d525a"/>`:`<circle cx="${w/2}" cy="${h/2}" r="18" fill="${cart}" stroke="#0b0c0e"/><circle cx="${w/2}" cy="${h/2}" r="18" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2" stroke-dasharray="12 60"/>`}
+ <circle cx="${w/2}" cy="${h/2}" r="10" fill="#0c0d10"/>${SQSH(w/2,h/2,8,'#3c4148')}<rect x="${w/2-2.5}" y="${h/2-2.5}" width="5" height="5" fill="#050607"/></g>`};
+const BATT=(x,y,s=1)=>{const w=170,h=34,d=22;return `<g transform="translate(${x} ${y}) scale(${s})">${SH(w/2+10,h+8,w*.6,6)}${BX(0,0,w,h,d,'url(#qk)','url(#qkt)','url(#qks)','#0b0c0e',8)}
+ <path d="M14 4H${w-46}" stroke="#575c64" stroke-width="1.2"/><rect x="18" y="-9" width="34" height="5" rx="2" fill="#4a4f57" transform="skewX(-50)" opacity=".9"/>
+ ${[0,1,2,3].map(i=>`<rect x="${w-38+i*7}" y="${-7.5-i*0}" width="5" height="3" rx="1" fill="#39d36b" transform="skewX(-50)"/>`).join('')}<circle cx="${w-8}" cy="-6" r="3" fill="#2a2d33" stroke="#0b0c0e"/>
+ <polygon points="${PT([[w+5,h/2-8],[w+13,h/2-14],[w+13,h/2-2],[w+5,h/2+4]])}" fill="#050607" stroke="#4a4f57" stroke-width=".8"/></g>`};
+const BRAIN=(x,y,s=1)=>{const w=150,h=96,d=14;return `<g transform="translate(${x} ${y}) scale(${s})">${SH(w/2+8,h+6,w*.62,7)}${BX(0,0,w,h,d,'url(#qk)','url(#qkt)','url(#qks)','#0b0c0e',7)}
+ ${Array.from({length:10},(_,i)=>`<polygon points="${PT([[10+i*13.2,-1.5],[14+i*13.2,-6],[22+i*13.2,-6],[18+i*13.2,-1.5]])}" fill="#050607"/>`).join('')}
+ ${Array.from({length:8},(_,i)=>`<polygon points="${PT([[w+2,8+i*10],[w+7,4+i*10],[w+7,9+i*10],[w+2,13+i*10]])}" fill="#050607"/>`).join('')}
+ <rect x="10" y="9" width="${w-36}" height="${h-20}" rx="3" fill="#0b0c0e"/><rect x="14" y="13" width="${w-44}" height="${h-28}" rx="2" fill="url(#qscr)"/>
+ <rect x="20" y="19" width="30" height="22" rx="3" fill="#fff" fill-opacity=".92"/><rect x="56" y="19" width="${w-106}" height="6" rx="3" fill="#bcd6f5"/><rect x="56" y="30" width="${(w-106)*.7}" height="6" rx="3" fill="#7fb0ea"/><rect x="20" y="48" width="${w-56}" height="10" rx="3" fill="#2fbf71"/>
+ <circle cx="${w-14}" cy="${h-16}" r="7" fill="#16181b" stroke="#4a4f57"/><path d="M${w-14} ${h-21}v5" stroke="#e33" stroke-width="1.6"/><path d="M${w-17.5} ${h-18.5}a4.5 4.5 0 1 0 7 0" fill="none" stroke="#e33" stroke-width="1.4"/>
+ ${PORT(w-22,14,10,8)}</g>`};
+/* V5 Controller: every button sits on the body */
+const CTRL=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})">${SH(100,104,90,7)}
+ <rect x="26" y="-4" width="34" height="12" rx="5" fill="#1a1c20" stroke="#0b0c0e"/><rect x="140" y="-4" width="34" height="12" rx="5" fill="#1a1c20" stroke="#0b0c0e"/>
+ <path d="M18 14Q20 4 34 4H166Q180 4 182 14L196 78Q200 102 180 102Q168 102 158 88L148 74H52L42 88Q32 102 20 102Q0 102 4 78Z" fill="url(#qk)" stroke="#0b0c0e" stroke-width="1.4"/>
+ <path d="M30 12H170Q176 12 177 18L180 40Q150 50 100 50Q50 50 20 40L23 18Q24 12 30 12Z" fill="#5f656d" stroke="#0b0c0e"/>
+ <rect x="84" y="15" width="32" height="20" rx="2" fill="#0b0c0e"/><rect x="86.5" y="17.5" width="27" height="15" rx="1" fill="#c9d4be"/><rect x="89" y="21" width="16" height="2" fill="#3f4a38"/><rect x="89" y="26" width="11" height="2" fill="#3f4a38"/>
+ ${[[48,40],[152,40]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="16" fill="#101114" stroke="#0b0c0e"/><circle cx="${a}" cy="${b}" r="11" fill="url(#qcy)" stroke="#000"/><circle cx="${a-3}" cy="${b-3}" r="4" fill="#fff" opacity=".12"/>`).join('')}
+ ${[[70,62],[70,78],[62,70],[78,70]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="5" fill="#2c3036" stroke="#0b0c0e"/>`).join('')}<path d="M68 63.5h4l-2 -3zM68 76.5h4l-2 3zM63.5 68v4l-3 -2zM76.5 68v4l3 -2z" fill="#aab2bc"/>
+ ${[[130,62,'X'],[138,70,'A'],[130,78,'B'],[122,70,'Y']].map(([a,b,t])=>`<circle cx="${a}" cy="${b}" r="5" fill="#2c3036" stroke="#0b0c0e"/><text x="${a}" y="${b+2.3}" text-anchor="middle" font-size="6.5" font-family="Barlow" font-weight="800" fill="#aab2bc">${t}</text>`).join('')}
+ <circle cx="100" cy="58" r="5" fill="#2c3036" stroke="#0b0c0e"/><rect x="95" y="44" width="10" height="2" rx="1" fill="#d22630"/></g>`;
+const SENSOR=(x,y,w,h,d,s=1,extra='')=>`<g transform="translate(${x} ${y}) scale(${s})">${SH(w/2+6,h+5,w*.7,5)}${BX(0,0,w,h,d,'url(#qk)','url(#qkt)','url(#qks)','#0b0c0e',4)}${extra}</g>`;
+const TABS=(x,y,w)=>`<path d="M${x-14} ${y}h${w+28}l6 -5h-${w+28}z" fill="#2c3036" stroke="#0b0c0e"/><rect x="${x-14}" y="${y}" width="${w+28}" height="6" rx="2" fill="#1d1f23" stroke="#0b0c0e"/><ellipse cx="${x-6}" cy="${y-2}" rx="3.5" ry="1.6" fill="#050607"/><ellipse cx="${x+w+8}" cy="${y-2}" rx="3.5" ry="1.6" fill="#050607"/>`;
+/* game objects, profiles from the game manual (mm) */
+const PIN=(x,y,a='#d22630',b='#e0b000',s=1)=>{const k=.36,P=q=>q.map(([r,h])=>[r*k,-h*k]);
+ const peg=P([[17,0],[18.5,5],[27,54],[31,62]]),bell=P([[31,62],[39,63],[42,70],[41,77],[33,81],[28.5,86],[24,128],[19.5,161],[17,165]]);
+ const sil=q=>PT([...q.map(([r,h])=>[-r,h]).reverse(),...q]);
+ const face=q=>PT([...q.map(([r,h])=>[-r*.41,h]).reverse(),...q.map(([r,h])=>[r*.41,h])]);
+ return `<g transform="translate(${x} ${y+30*s}) scale(${s})"><polygon points="${sil(peg)}" fill="${b}" stroke="#2a2e35" stroke-width="1"/><polygon points="${face(peg)}" fill="#fff" opacity=".22"/><polygon points="${sil(bell)}" fill="${a}" stroke="#2a2e35" stroke-width="1"/><polygon points="${face(bell)}" fill="#fff" opacity=".22"/><path d="M${F(-42*k)} ${F(-70*k)}H${F(42*k)}" stroke="#000" stroke-opacity=".2" stroke-width="1.5"/></g>`};
+const CUP=(x,y,s=1)=>{const k=.3,P=q=>q.map(([r,h])=>[r*k,-h*k]),lo=P([[34,0],[34,5],[32,14],[30,50],[28.5,76]]),hi=P([[28.5,76],[32,100],[37,130],[42,160],[43,165]]);
+ const sil=q=>PT([...q.map(([r,h])=>[-r,h]).reverse(),...q]);
+ return `<g transform="translate(${x} ${y+25*s}) scale(${s})"><polygon points="${sil(lo)}" fill="#50555c" stroke="#2a2e35"/><path d="M${F(-10*k)} -2V${F(-70*k)}" stroke="#fff" stroke-opacity=".18" stroke-width="3"/><polygon points="${sil(hi)}" fill="#dbeaf6" fill-opacity=".55" stroke="#8fb2cc"/>${[-30,-15,0,15,30].map(r=>`<path d="M${F(r*k*.95)} ${F(-80*k)}L${F(r*k*1.4)} ${F(-160*k)}" stroke="#a9c6dc" stroke-width="1"/>`).join('')}<ellipse cx="0" cy="${F(-165*k)}" rx="${F(43*k)}" ry="${F(8*k)}" fill="#eef6fc" fill-opacity=".6" stroke="#5f656d" stroke-width="1.6"/><ellipse cx="0" cy="${F(-76*k)}" rx="${F(28*k)}" ry="${F(5*k)}" fill="#8e969f" opacity=".7"/></g>`};
+
+Object.assign(PIC,{
+/* motors */
+m11:()=>`${QD}${MOTOR(70,40,1)}`,
+m55:()=>`${QD}${MOTOR(78,52,.9,'#1e9d4f',1)}`,
+cart3:()=>`${QD}${[['#d22630','100 rpm',48],['#1e9d4f','200 rpm',120],['#2f78d6','600 rpm',192]].map(([c,t,x])=>`${SH(x,108,30,5)}${CV(x,56,26,11,44,'url(#qcy)','#2a2d33','#0b0c0e')}<ellipse cx="${x}" cy="56" rx="19" ry="8" fill="${c}" stroke="#0b0c0e"/><ellipse cx="${x}" cy="55" rx="9" ry="4" fill="#0c0d10"/>${SQSH(x,55,6,'#3c4148')}${L(x,134,t,c)}`).join('')}`,
+/* power and control */
+bat:()=>`${QD}${BATT(26,62,1)}`,
+screen:()=>`${QD}${BRAIN(38,34,1)}`,
+stick:()=>`${QD}${CTRL(20,28,1)}`,
+radio:()=>`${QD}${SENSOR(60,60,104,30,16,1,`<path d="M10 6H70" stroke="#575c64"/><circle cx="${104+3}" cy="-3" r="2" fill="#39d36b"/>${PORT(84,10,13,10)}`)}<path d="M186 40a16 16 0 0 1 0 26M194 32a28 28 0 0 1 0 42" fill="none" stroke="#5aa9e6" stroke-width="3" stroke-linecap="round"/>${L(112,128,'V5 Radio')}`,
+charger:()=>`${QD}${SH(80,112,50,6)}${BX(46,52,58,50,20)}<rect x="56" y="62" width="38" height="20" rx="3" fill="#2a2d33"/>${[0,1].map(i=>`<rect x="${110+i*8}" y="${56+i*0}" width="4" height="14" fill="url(#qzh)" transform="skewY(-30)"/>`).join('')}${CABLE('M104 90C140 120 150 60 186 84')}<rect x="184" y="78" width="22" height="13" rx="3" fill="#1d1f23" stroke="#0b0c0e"/>${L(120,140,'plugs into the battery')}`,
+batmount:()=>`${QD}<rect x="16" y="104" width="208" height="12" rx="2" fill="url(#qa)" stroke="#8d96a1"/>${BATT(34,62,.95)}${[44,170].map(x=>`<path d="M${x} 104V54q0-6 6-6h8v8h-4v48z" fill="#1d1f23" stroke="#0b0c0e"/>`).join('')}${L(120,140,'held tight, easy to swap')}`,
+usb:()=>`${QD}${CABLE('M20 76C70 50 120 104 170 78')}<rect x="168" y="70" width="16" height="12" rx="2" fill="#1d1f23" stroke="#0b0c0e"/><rect x="184" y="73" width="8" height="6" fill="url(#qz)" stroke="#5b616b"/><rect x="6" y="68" width="18" height="16" rx="2" fill="#1d1f23" stroke="#0b0c0e"/><rect x="0" y="71" width="8" height="10" fill="url(#qz)" stroke="#5b616b"/>${L(96,128,'USB cable')}<path d="M206 46h18l6 6v26h-24z" fill="#1d1f23" stroke="#0b0c0e"/><rect x="209" y="58" width="16" height="10" fill="#d22630"/>${L(216,96,'microSD')}`,
+/* cables */
+scable:()=>`${QD}${CABLE('M34 92C70 40 110 120 150 64S196 52 206 52')}${PLUG(14,92,0)}${PLUG(206,52,0)}${L(120,136,'same plug on both ends')}`,
+pair:()=>`${QD}${CTRL(6,46,.5)}${CABLE('M106 74C132 100 140 60 156 76')}${BRAIN(150,58,.42)}${L(120,140,'cable once, then wireless')}`,
+w3ext:()=>`${QD}${[0,1,2].map(i=>`<path d="M30 ${70+i*3.2}H210" stroke="${['#e8e8e8','#d22630','#1a1c20'][i]}" stroke-width="3"/>`).join('')}<rect x="104" y="64" width="22" height="18" rx="2" fill="#1d1f23" stroke="#0b0c0e"/><rect x="18" y="66" width="14" height="14" rx="2" fill="#1d1f23" stroke="#0b0c0e"/><rect x="208" y="66" width="14" height="14" rx="2" fill="#1d1f23" stroke="#0b0c0e"/>${L(120,118,'3-Wire extension')}`,
+/* sensors */
+imu:()=>`${QD}${SENSOR(84,60,56,40,18,1,`<circle cx="28" cy="20" r="5" fill="#050607"/>${PORT(40,26,11,9)}`)}<path d="M126 44V14M126 44l26 -8M126 44l-18 14" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M126 44V14" stroke="#d22630" stroke-width="2.5"/><path d="M126 44l26 -8" stroke="#179c52" stroke-width="2.5"/><path d="M126 44l-18 14" stroke="#1f6fe0" stroke-width="2.5"/>${L(126,10,'z','#d22630')}${L(160,36,'x','#179c52')}${L(100,64,'y','#1f6fe0')}`,
+rot:()=>`${QD}${SENSOR(50,58,120,34,24,1,`<ellipse cx="30" cy="-8" rx="11" ry="5" fill="#050607" transform="translate(0 0)"/>${PORT(100,12,13,10)}`)}${BAR(66,96,40,8,4)}<rect x="74" y="36" width="8" height="36" fill="url(#qzh)" stroke="#5b616b" stroke-width=".8"/>${L(120,128,'shaft goes through')}`,
+dist:()=>`${QD}${TABS(46,98,52)}${SENSOR(46,58,52,40,22,1,`<circle cx="16" cy="18" r="6" fill="url(#qlens)"/><circle cx="34" cy="18" r="6" fill="url(#qlens)"/>`)}<path d="M110 76H206" stroke="#d22630" stroke-width="2" stroke-dasharray="5 4"/><rect x="206" y="40" width="8" height="70" fill="url(#qa)" stroke="#8d96a1"/>${L(160,68,'250 mm','#d22630')}`,
+opt:()=>`${QD}${TABS(46,98,52)}${SENSOR(46,58,52,40,22,1,`<circle cx="26" cy="20" r="9" fill="url(#qlens)"/><circle cx="26" cy="20" r="3" fill="#fff" opacity=".85"/>`)}<path d="M110 70L170 56M110 84L170 96" stroke="#f2c230" stroke-width="2" opacity=".8"/><rect x="172" y="50" width="32" height="52" rx="8" fill="url(#qr)"/>${L(120,138,'sees red')}`,
+vision:()=>`${QD}${SENSOR(64,40,74,70,20,1,`<circle cx="37" cy="35" r="20" fill="#101114" stroke="#2c3036" stroke-width="3"/><circle cx="37" cy="35" r="13" fill="url(#qlens)"/><circle cx="32" cy="30" r="3.5" fill="#fff" opacity=".5"/>`)}<rect x="176" y="54" width="40" height="40" fill="#fff" stroke="#2a2e35" stroke-width="2"/>${[[0,0],[2,0],[1,1],[0,2],[2,2],[3,1],[1,3],[3,3]].map(([a,b])=>`<rect x="${181+a*7.5}" y="${59+b*7.5}" width="7.5" height="7.5" fill="#1d1f23"/>`).join('')}${L(196,112,'AprilTag')}`,
+gps:()=>`${QD}${SENSOR(78,26,62,58,18,1,`<circle cx="31" cy="27" r="16" fill="#101114" stroke="#2c3036" stroke-width="3"/><circle cx="31" cy="27" r="10" fill="url(#qlens)"/>`)}<rect x="10" y="112" width="220" height="16" fill="#fff" stroke="#2a2e35"/>${Array.from({length:44},(_,i)=>i%3?`<rect x="${12+i*5}" y="114" width="${i%2?2:3.5}" height="12" fill="#1d1f23"/>`:'').join('')}${L(120,104,'reads the field strip')}`,
+bump:()=>`${QD}${SENSOR(84,66,64,34,16,1,`<rect x="8" y="-16" width="48" height="14" rx="3" fill="url(#qr)" stroke="#7a0d14"/>`)}${W3(160,86,50,18)}${L(116,134,'pressed?')}`,
+limit:()=>`${QD}${SENSOR(84,70,54,30,14,1,`<circle cx="12" cy="8" r="2.5" fill="#050607"/>`)}<path d="M96 66L150 40" stroke="url(#qzh)" stroke-width="4" stroke-linecap="round"/><circle cx="150" cy="40" r="5" fill="#d8dde2" stroke="#5b616b"/><rect x="98" y="60" width="10" height="8" fill="#e33"/>${W3(150,88,56,16)}${L(116,134,'lever arm')}`,
+pot:()=>`${QD}${TABS(86,96,56)}${SENSOR(86,64,56,32,16,1,`<circle cx="28" cy="16" r="12" fill="#e6e1d4" stroke="#0b0c0e"/>${SQSH(28,16,7,'#050607')}`)}<path d="M96 46a26 26 0 0 1 44 0" fill="none" stroke="#d22630" stroke-width="2.5"/><path d="M140 46l2 -8l-8 4z" fill="#d22630"/>${W3(158,84,50,18)}${L(120,138,'measures an angle')}`,
+line:()=>`${QD}<rect x="0" y="108" width="240" height="42" fill="#d9dde2"/><rect x="104" y="108" width="34" height="42" fill="#2a2e35"/>${SENSOR(92,50,58,24,12,1,`<circle cx="20" cy="24" r="4" fill="#d22630"/><circle cx="38" cy="24" r="4" fill="#101114" stroke="#555"/>`)}<path d="M112 76L118 108M130 76L124 108" stroke="#d22630" stroke-width="1.6" stroke-dasharray="3 3"/>${L(120,40,'sees the dark line')}`,
+led:()=>`${QD}${SENSOR(92,72,50,26,12,1,'')}<ellipse cx="117" cy="64" rx="12" ry="5" fill="#2a2d33"/><path d="M107 64V52a10 10 0 0 1 20 0V64z" fill="#ff4d55" fill-opacity=".8" stroke="#a1101a"/><circle cx="117" cy="52" r="16" fill="#ff4d55" opacity=".18"/>${W3(148,88,50,14)}${L(120,134,'turn it on in code')}`,
+/* pneumatics */
+tank:()=>`${QD}${SH(122,112,96,7)}${CH(48,190,78,26,9,'url(#qbl)','#2f78d6','#163f80')}<rect x="38" y="52" width="16" height="52" rx="5" fill="url(#qz)" stroke="#5b616b"/><rect x="186" y="52" width="16" height="52" rx="5" fill="url(#qz)" stroke="#5b616b"/><path d="M62 62H176" stroke="#fff" stroke-width="3" opacity=".35"/><rect x="202" y="72" width="14" height="12" rx="2" fill="url(#qy)" stroke="#5c4410"/><rect x="24" y="73" width="14" height="10" rx="2" fill="#1d1f23"/><rect x="214" y="70" width="8" height="16" rx="2" fill="#1d1f23"/>${L(209,40,'valve stem','var(--soft)','end')}<path d='M206 44L209 68' stroke='var(--soft)' stroke-width='1.5'/>${L(120,136,'200 mL air tank')}`,
+pcyl:()=>`${QD}${SH(124,98,96,6)}<rect x="40" y="66" width="120" height="22" rx="3" fill="url(#qz)" stroke="#5b616b"/><rect x="30" y="62" width="16" height="30" rx="3" fill="#1d1f23" stroke="#0b0c0e"/><rect x="154" y="62" width="16" height="30" rx="3" fill="#1d1f23" stroke="#0b0c0e"/><rect x="170" y="72" width="50" height="10" fill="url(#qz)" stroke="#5b616b"/><rect x="214" y="70" width="12" height="14" rx="2" fill="#2a2d33"/>${[50,140].map(x=>`<rect x="${x}" y="54" width="10" height="12" fill="#1d1f23"/><rect x="${x-1}" y="50" width="12" height="5" rx="2" fill="#d22630"/>`).join('')}${L(120,122,'25 / 50 / 75 mm stroke')}`,
+sol:()=>`${QD}${SENSOR(84,56,64,36,14,1,`<path d="M6 8H58" stroke="#575c64"/>`)}${[100,128].map((x,i)=>`<rect x="${x}" y="34" width="10" height="14" fill="#1d1f23"/><rect x="${x-1}" y="30" width="12" height="5" rx="2" fill="#d22630"/>${L(x+5,24,i?'B':'A','#1f6fe0','middle',12)}`).join('')}<rect x="110" y="92" width="10" height="12" fill="#1d1f23"/><path d="M115 104V124" stroke="#7fb6f2" stroke-width="5" stroke-linecap="round" opacity=".8"/>${L(84,124,'air in','var(--soft)','end')}${W3(158,72,46,26)}${L(206,124,'3-wire','var(--soft)','end')}`,
+tube:()=>`${QD}<path d="M16 108C60 20 140 20 196 92" fill="none" stroke="#7fb6f2" stroke-width="8" stroke-linecap="round" opacity=".75"/><path d="M16 108C60 20 140 20 196 92" fill="none" stroke="#fff" stroke-width="2" opacity=".6" transform="translate(-2 -2)"/><rect x="190" y="88" width="22" height="14" rx="2" fill="#1d1f23" transform="rotate(38 201 95)"/><rect x="186" y="82" width="6" height="16" rx="1.5" fill="#d22630" transform="rotate(38 189 90)"/>${L(120,134,'press red ring to release')}`,
+/* wheels and motion */
+omni:()=>{const c=[120,72],r=58;let s='';for(let i=0;i<16;i++){const a=i*22.5*R,x=c[0]+Math.cos(a)*(r-8),y=c[1]+Math.sin(a)*(r-8);s+=`<rect x="${F(x-6)}" y="${F(y-10)}" width="12" height="20" rx="5" fill="${i%2?'#8b939c':'#a7aeb6'}" stroke="#3a3e45" transform="rotate(${F(i*22.5+90)} ${F(x)} ${F(y)})"/>`}
+ return `${QD}${SH(120,138,60,6)}<circle cx="120" cy="72" r="${r-2}" fill="#16181b"/>${s}<circle cx="120" cy="72" r="${r-20}" fill="#1d1f23" stroke="#0b0c0e"/>${Array.from({length:8},(_,i)=>`<rect x="-4" y="-${r-24}" width="8" height="14" rx="2" fill="#050607" transform="translate(120 72) rotate(${i*45})"/>`).join('')}<circle cx="120" cy="72" r="11" fill="#2c3036" stroke="#0b0c0e"/>${SQSH(120,72,7,'#050607')}`},
+trac:()=>`${QD}${SH(120,138,60,6)}<circle cx="120" cy="72" r="58" fill="#4b5058" stroke="#1d1f23" stroke-width="2"/>${Array.from({length:30},(_,i)=>`<rect x="-3" y="-58" width="6" height="8" fill="#2a2d33" transform="translate(120 72) rotate(${i*12})"/>`).join('')}<circle cx="120" cy="72" r="44" fill="#16181b" stroke="#0b0c0e"/>${Array.from({length:10},(_,i)=>`<path d="M0 -14L-5 -38H5Z" fill="#2c3036" transform="translate(120 72) rotate(${i*36})"/>`).join('')}<circle cx="120" cy="72" r="12" fill="#2c3036" stroke="#0b0c0e"/>${SQSH(120,72,7,'#050607')}`,
+flex:()=>`${QD}${SH(130,134,64,6)}<ellipse cx="108" cy="72" rx="30" ry="56" fill="#c4640d"/><rect x="108" y="16" width="46" height="112" fill="#e07a1a"/><ellipse cx="154" cy="72" rx="30" ry="56" fill="#f08a22" stroke="#a34f08"/>${Array.from({length:8},(_,i)=>`<path d="M0 -10Q14 -26 4 -48" fill="none" stroke="#a34f08" stroke-width="4" transform="translate(154 72) scale(.6 1) rotate(${i*45})"/>`).join('')}<ellipse cx="154" cy="72" rx="7" ry="12" fill="#5c2c04"/>${L(130,146,'one squishy molded piece')}`,
+mec:()=>`${QD}${SH(120,140,64,6)}<clipPath id="qmc"><rect x="62" y="16" width="116" height="112" rx="10"/></clipPath><rect x="62" y="16" width="116" height="112" rx="10" fill="#1d1f23" stroke="#0b0c0e"/><g clip-path="url(#qmc)">${Array.from({length:7},(_,i)=>`<rect x="40" y="${8+i*20}" width="160" height="13" rx="6.5" fill="${i%2?'#8b939c':'#a7aeb6'}" stroke="#3a3e45" transform="rotate(-30 120 ${14+i*20})"/>`).join('')}</g><rect x="62" y="16" width="116" height="112" rx="10" fill="none" stroke="#0b0c0e" stroke-width="3"/><rect x="104" y="58" width="32" height="28" rx="4" fill="#2c3036" stroke="#0b0c0e"/>${SQSH(120,72,7,'#050607')}${L(120,146,'angled rollers')}`,
+gear3:()=>`${QD}${SH(110,136,96,6)}${gear(78,74,60,52)}${gear(170,74,24,24)}${L(78,144,'60 tooth')}${L(170,114,'24 tooth')}`,
+chain:()=>{let s='';for(let i=0;i<34;i++){const t=i/34;let x,y;if(t<.38){x=56+t/.38*128;y=40}else if(t<.5){const a=-90+(t-.38)/.12*180;x=184+Math.cos(a*R)*34;y=74+Math.sin(a*R)*34}else if(t<.88){x=184-(t-.5)/.38*128;y=108}else{const a=90+(t-.88)/.12*180;x=56+Math.cos(a*R)*34;y=74+Math.sin(a*R)*34}s+=`<circle cx="${F(x)}" cy="${F(y)}" r="3.6" fill="#8e98a3" stroke="#3a3e45"/>`}
+ return `${QD}${gear(56,74,24,30,'url(#qr)','#7a0d14')}${gear(184,74,24,30,'url(#qr)','#7a0d14')}<path d="M56 40H184M56 108H184" stroke="#4a4f57" stroke-width="4"/>${s}${L(120,140,'chain links two sprockets')}`},
+sprock:()=>`${QD}${SH(120,136,60,6)}${gear(120,72,30,54,'url(#qr)','#7a0d14')}`,
+tread:()=>{let s='';for(let i=0;i<30;i++){const t=i/30;let x,y,a;if(t<.4){x=50+t/.4*140;y=38;a=0}else if(t<.5){a=-90+(t-.4)/.1*180;x=190+Math.cos(a*R)*34;y=72+Math.sin(a*R)*34;a+=90}else if(t<.9){x=190-(t-.5)/.4*140;y=106;a=180}else{a=90+(t-.9)/.1*180;x=50+Math.cos(a*R)*34;y=72+Math.sin(a*R)*34;a+=90}s+=`<rect x="${F(x-6)}" y="${F(y-6)}" width="12" height="12" rx="2" fill="#2a2d33" stroke="#0b0c0e" transform="rotate(${F(a)} ${F(x)} ${F(y)})"/><rect x="${F(x-5)}" y="${F(y-8)}" width="10" height="3" fill="#16181b" transform="rotate(${F(a)} ${F(x)} ${F(y)})"/>`}
+ return `${QD}${gear(50,72,18,24,'url(#qr)','#7a0d14')}${gear(190,72,18,24,'url(#qr)','#7a0d14')}${s}${L(120,140,'grippy links on a chain')}`},
+worm:()=>`${QD}${gear(150,64,36,44)}<rect x="40" y="108" width="140" height="22" rx="4" fill="url(#qg)" stroke="#0d5a2b"/>${Array.from({length:12},(_,i)=>`<path d="M${48+i*11} 108l8 22" stroke="#0d5a2b" stroke-width="2"/>`).join('')}${BAR(20,200,115,7,3)}${L(60,40,'holds its place')}`,
+rack:()=>`${QD}${gear(120,52,24,26)}<rect x="20" y="86" width="200" height="22" fill="url(#qg)" stroke="#0d5a2b"/>${Array.from({length:25},(_,i)=>`<path d="M${22+i*8} 86l2 -6h4l2 6" fill="url(#qg)" stroke="#0d5a2b"/>`).join('')}<path d="M70 126H170" stroke="#d22630" stroke-width="3"/><path d="M170 126l-8 -5v10z" fill="#d22630"/>`,
+slide:()=>`${QD}${SH(120,112,100,6)}<rect x="16" y="78" width="208" height="20" rx="2" fill="url(#qa)" stroke="#8d96a1"/><path d="M16 86H224" stroke="#8d96a1"/><rect x="76" y="68" width="64" height="38" rx="4" fill="url(#qr)" stroke="#7a0d14"/><rect x="84" y="74" width="48" height="6" rx="3" fill="#ff8a8f" opacity=".6"/><path d="M150 60H200" stroke="#d22630" stroke-width="3"/><path d="M200 60l-8 -5v10z" fill="#d22630"/>${L(120,134,'rails slide in a straight line')}`,
+turntable:()=>`${QD}${SH(120,108,96,10)}${CV(120,66,92,30,14,'url(#qcy)','#2c3036','#0b0c0e')}<ellipse cx="120" cy="66" rx="66" ry="21" fill="#16181b" stroke="#0b0c0e"/><ellipse cx="120" cy="66" rx="80" ry="26" fill="none" stroke="#5a5f67" stroke-width="1.5" stroke-dasharray="2 8"/>${Array.from({length:10},(_,i)=>`<ellipse cx="${F(120+Math.cos(i*36*R)*86)}" cy="${F(66+Math.sin(i*36*R)*28)}" rx="3" ry="1.6" fill="#050607"/>`).join('')}<path d="M54 30a80 30 0 0 1 132 0" fill="none" stroke="#d22630" stroke-width="2.5"/><path d="M186 30l-2 -9l-7 6z" fill="#d22630"/>`,
+band:()=>`${QD}${CV(52,24,9,4,92,'url(#qzh)','#eef1f4')}${CV(188,24,9,4,92,'url(#qzh)','#eef1f4')}<path d="M52 50C100 66 140 34 188 50M52 58C100 42 140 74 188 58" fill="none" stroke="#2f8f46" stroke-width="5" stroke-linecap="round"/><path d="M80 86H104M136 86H160" stroke="#d22630" stroke-width="3"/>${L(120,136,'stretch stores energy')}`,
+/* metal and frame */
+angle:()=>`${QD}${SH(120,122,104,6)}<polygon points="${PT([[44,78],[224,78],[224,40],[44,40]])}" fill="#dfe4e9" stroke="#8d96a1"/>${Array.from({length:12},(_,i)=>SQH(56+i*14.6,59,6)).join('')}<polygon points="${PT([[20,96],[200,96],[224,78],[44,78]])}" fill="url(#qa)" stroke="#8d96a1"/><polygon points="${PT([[20,96],[200,96],[200,100],[20,100]])}" fill="#9aa4ae"/><polygon points="${PT([[200,96],[224,78],[224,82],[200,100]])}" fill="#7c8792"/>${Array.from({length:12},(_,i)=>`<polygon points="${PT([[36+i*14.6,90],[42+i*14.6,90],[46+i*14.6,84],[40+i*14.6,84]])}" fill="#1d1f23"/>`).join('')}${L(120,134,'angle: one flange')}`,
+mplate:()=>`${QD}${SH(120,120,100,7)}<polygon points="${PT([[24,104],[190,104],[220,58],[54,58]])}" fill="url(#qa)" stroke="#8d96a1"/><polygon points="${PT([[24,104],[190,104],[190,110],[24,110]])}" fill="#9aa4ae"/>${Array.from({length:5},(_,j)=>Array.from({length:15},(_,i)=>{const x=34+i*10.4+j*5.6,y=98-j*8.6;return `<polygon points="${PT([[x,y],[x+4.4,y],[x+6.4,y-3],[x+2,y-3]])}" fill="#1d1f23"/>`}).join('')).join('')}${L(120,134,'5 holes wide, many lengths')}`,
+flatbar:()=>`${QD}${SH(120,96,100,5)}<polygon points="${PT([[20,88],[204,88],[220,76],[36,76]])}" fill="url(#qa)" stroke="#8d96a1"/><polygon points="${PT([[20,88],[204,88],[204,92],[20,92]])}" fill="#9aa4ae"/>${Array.from({length:13},(_,i)=>`<polygon points="${PT([[32+i*14,85],[37+i*14,85],[40+i*14,80],[35+i*14,80]])}" fill="#1d1f23"/>`).join('')}${L(120,124,'one row of holes')}`,
+alsteel:()=>`${QD}${L(16,30,'Aluminum: about a third the weight','var(--soft)','start')}${STRIP(16,40,14,14.6,16)}${L(16,86,'Steel: stronger, heavier','var(--soft)','start')}${STRIP(16,96,14,14.6,16,'#8a949e')}`,
+gusset:()=>`${QD}${SH(120,124,70,6)}<polygon points="${PT([[60,30],[76,30],[76,104],[176,104],[176,120],[60,120]])}" fill="url(#qa)" stroke="#8d96a1"/><polygon points="${PT([[76,48],[158,104],[76,104]])}" fill="#d3d9df" stroke="#8d96a1"/>${[[68,40],[68,56],[68,72],[68,88],[68,104],[86,112],[102,112],[118,112],[134,112],[150,112],[166,112],[86,90],[100,96]].map(([x,y])=>SQH(x,y,6)).join('')}${L(176,60,'stiffens corners','var(--soft)','end')}`,
+brace:()=>`${QD}${STRIP(30,20,12,15,12)}${STRIP(30,112,12,15,12)}<rect x="30" y="20" width="12" height="104" fill="url(#qa)" stroke="#8d96a1"/><rect x="198" y="20" width="12" height="104" fill="url(#qa)" stroke="#8d96a1"/><path d="M40 112L198 32" stroke="#c3cad1" stroke-width="12"/><path d="M40 112L198 32" stroke="#8d96a1" stroke-width="12" stroke-opacity=".35" stroke-dasharray="1 14"/>${L(120,145,'triangles don’t bend','#179c52')}`,
+pillow:()=>`${QD}${STRIP(20,92,14,14.3,16)}${SH(120,102,44,5)}<rect x="88" y="78" width="64" height="16" rx="5" fill="url(#qk)" stroke="#0b0c0e"/>${CV(120,62,18,8,18,'url(#qcy)','url(#qkt)','#0b0c0e')}<ellipse cx="120" cy="62" rx="9" ry="4" fill="#050607"/>${SQSH(120,62,6)}${[96,144].map(x=>`<ellipse cx="${x}" cy="82" rx="5" ry="3" fill="url(#qz)" stroke="#5b616b"/>`).join('')}${L(120,134,'shaft spins in the middle')}`,
+coupler:()=>`${QD}${BAR(20,108,70,10,5)}${BAR(132,220,70,10,5)}${CH(96,144,75,13,5,'url(#qz)','#eef1f4')}${[110,130].map(x=>`<ellipse cx="${x}" cy="62.5" rx="4" ry="1.8" fill="#16181b"/>`).join('')}${L(120,118,'joins two shafts')}`,
+polyc:()=>`${QD}${SH(120,112,96,6)}<polygon points="${PT([[30,100],[180,100],[212,64],[212,40],[62,40],[30,72]])}" fill="#dbeaf6" fill-opacity=".55" stroke="#8fb2cc" stroke-width="1.5"/><path d="M50 60L80 46M150 92L196 50" stroke="#fff" stroke-width="3" opacity=".7"/>${[70,100,130,160].map(x=>`<circle cx="${x}" cy="88" r="3.5" fill="none" stroke="#7d9bb2" stroke-width="1.5"/>`).join('')}${L(120,134,'clear plastic, cut to shape')}`,
+hsshaft:()=>`${QD}${BAR(20,200,44,8,4)}${L(220,34,'⅛″ normal','var(--soft)','end')}${BAR(20,200,94,16,8)}${L(220,136,'¼″ high strength','var(--soft)','end')}`,
+/* hardware */
+shscrew:()=>`${QD}${SH(128,98,90,5)}<path d="M44 52C30 54 28 86 44 88z" fill="url(#qz)" stroke="#5b616b"/><rect x="44" y="58" width="90" height="24" fill="url(#qz)" stroke="#5b616b"/><rect x="134" y="62" width="64" height="16" fill="url(#qz)" stroke="#5b616b"/>${Array.from({length:15},(_,i)=>`<path d="M${136+i*4} 62l2 16" stroke="#7d8792" stroke-width="1.2"/>`).join('')}<path d="M48 40H130" stroke="#179c52" stroke-width="3"/><path d="M136 40H198" stroke="#1f6fe0" stroke-width="3"/>${L(89,32,'smooth: spins','#179c52')}${L(167,32,'threads','#1f6fe0')}`,
+rcollar:()=>`${QD}${BAR(20,220,66,12,6)}${CH(104,128,72,24,8,'#26292e','#3a3e45','#0b0c0e')}<ellipse cx="104" cy="72" rx="4" ry="9" fill="#16181b"/>${L(120,128,'push on, no screw')}`,
+spsizes:()=>`${QD}${BAR(10,230,70,10,5)}${[[30,4,'qw'],[62,8,'qw'],[100,12,'qw'],[150,20,'qcy'],[200,28,'qcy']].map(([x,w,c])=>CH(x-w/2,x+w/2,75,17,5,`url(#${c})`,c==='qw'?'#fbfaf6':'#3a3e45',c==='qw'?'#c9c4ad':'#0b0c0e')).join('')}${L(120,128,'thin to thick')}`,
+screwS:()=>`${QD}${[16,26,40,56].map((l,i)=>{const x=46+i*48;return `${SH(x,120,16,3)}<path d="M${x-12} 28Q${x} 16 ${x+12} 28Z" fill="url(#qz)" stroke="#5b616b"/><rect x="${x-5}" y="28" width="10" height="${l*1.4}" fill="url(#qzh)" stroke="#5b616b"/>${Array.from({length:Math.floor(l*1.4/3.5)},(_,j)=>`<path d="M${x-5} ${31+j*3.5}l10 -2" stroke="#7d8792"/>`).join('')}`}).join('')}${L(120,136,'many lengths')}`
+});
+/* game objects */
+Object.assign(PIC,{
+ovpin:()=>`${PIN(54,62,'#d22630','#d22630',1)}${PIN(100,62,'#1f5bd6','#e0b000',1)}${PIN(146,62,'#e0b000','#e0b000',1)}${CUP(198,66,1.05)}${lbl(100,138,'pins: two colored halves')}${lbl(198,118,'cup')}`,
+ovawp:()=>`${[0,1,2,3,4,5].map(i=>PIN(30+i*20,66,'#d22630','#e0b000',.55)).join('')}<rect x="150" y="40" width="70" height="60" rx="10" fill="#1f9d55"/>${tick(185,70,'#fff')}${lbl(80,120,'6+ pin halves, 2+ goals')}${lbl(185,120,'win point')}`,
+holdlim:()=>`${QD}${BX(52,70,128,46,16)}${PIN(98,40,'#d22630','#e0b000',.75)}${CUP(146,44,.8)}${T(120,140,'hold 1 pin + 1 cup max','middle',700,'var(--soft)')}`
+});
+/* wiring: same scenes, real-looking cables, plugs, Brain, battery and radio */
+Object.assign(PIC,{
+portmap:()=>`${QD}${BRAIN(78,38,.56)}${[['1','L drive',40,48],['5','arm',40,92],['10','R drive',200,48],['8','radio',200,92]].map(([n,t,x,y])=>`${L(x,y-6,n,'#d22630')}${L(x,y+8,t)}`).join('')}${L(120,140,'write down every port')}`,
+cablelen:()=>`${QD}${CABLE('M34 44H190')}${PLUG(14,44)}${PLUG(190,44)}<path d="M206 40l5 5l9 -10" fill="none" stroke="#179c52" stroke-width="3"/>${CABLE('M34 98C70 140 90 60 120 98S170 130 190 98')}${PLUG(14,98)}${PLUG(190,98)}<path d="M206 92l12 12M218 92l-12 12" stroke="#d22630" stroke-width="3"/>${L(120,22,'just reaches, small slack')}`,
+strain:()=>`${QD}${SENSOR(186,40,30,46,10,1,`${PORT(-1,20,8,9)}`)}${CABLE('M10 104H96C150 104 150 52 120 60S150 70 180 64')}${PLUG(178,64)}<rect x="88" y="98" width="5" height="13" fill="#e8e8e8" stroke="#999"/>${L(120,138,'small loop + zip tie away from plug')}`,
+routing:()=>`${QD}${STRIP(14,24,15,14.1,12)}${CABLE('M14 44H226')}${[60,120,180].map(x=>`<rect x="${x-3}" y="22" width="6" height="28" rx="1" fill="#1d1f23"/>`).join('')}<path d="M184 70l5 5l9 -10" fill="none" stroke="#179c52" stroke-width="3"/>${L(176,78,'along the frame','var(--soft)','end')}${gear(120,112,24,22)}${CABLE('M14 96C80 96 100 120 120 112S180 96 226 100')}<path d="M196 120l10 10M206 120l-10 10" stroke="#d22630" stroke-width="3"/>`,
+radiomt:()=>`${QD}<rect x="20" y="104" width="200" height="18" rx="2" fill="url(#qa)" stroke="#8d96a1"/>${SENSOR(84,72,70,22,12,1,`<circle cx="76" cy="-3" r="2" fill="#39d36b"/>`)}<path d="M176 64a14 14 0 0 1 0 22M184 56a26 26 0 0 1 0 38" fill="none" stroke="#5aa9e6" stroke-width="3" stroke-linecap="round"/>${L(120,30,'up high, nothing metal on top')}`,
+batmount:PIC.batmount,
+label:()=>`${QD}${CABLE('M14 76H226')}<path d="M96 64H140L150 76L140 88H96Z" fill="#e0b000" stroke="#9a7a00"/>${L(120,81,'L1','#2a2e35')}${L(120,122,'label both ends')}`,
+conncheck:()=>`${QD}${SENSOR(60,54,50,40,14,1,`${PORT(36,15,12,10)}`)}${PLUG(116,70)}${CABLE('M136 70H222')}<path d="M144 40l-16 18" stroke="#d22630" stroke-width="3"/><path d="M128 58l2 -9l6 5z" fill="#d22630"/>${L(158,36,'click!','#d22630')}${L(120,126,'push until it clicks')}`,
+w3ext:PIC.w3ext
+});
+}
+
 const PGRP=[{id:'top',name:'Most used',c:'#d22630'},{id:'frame',name:'Frame metal',c:'#1f6fe0'},{id:'move',name:'Moving parts',c:'#179c52'},{id:'elec',name:'Electronics',c:'#8a52c9'},{id:'air',name:'Air',c:'#0f9fb8'}];
 const PARTS=[
  {id:'screw',g:'top',name:'Screw',plain:'Holds pieces together.',use:'Every joint. Goes through holes into a nut.',tool:['T15 star key','star'],sz:1,with:['keps','nylock','standoff']},
@@ -2857,15 +3091,15 @@ const PARTS=[
  {id:'cchannel',g:'top',name:'C-channel',plain:'U-shaped metal. The robot’s backbone.',use:'The frame. Named by how many holes it has.',tool:['Hacksaw to cut','saw'],with:['screw','angle']},
  {id:'zip',g:'top',name:'Zip tie',plain:'A plastic strap that locks.',use:'Holding cables neatly in place.',tool:['Flush cutters','zip'],k:'zip',with:['cable']},
  {id:'angle',g:'frame',name:'Angle',plain:'L-shaped metal.',use:'Light bracing and corners.',tool:['Hacksaw to cut','saw'],k:'angle',with:['cchannel','gusset']},
- {id:'plate',g:'frame',name:'Plate',plain:'Flat metal sheet with holes.',use:'Mounting motors and electronics.',tool:null,k:'plate',with:['screw']},
+ {id:'plate',g:'frame',name:'Plate',plain:'Flat metal sheet with holes.',use:'Mounting motors and electronics.',tool:null,k:'mplate',with:['screw']},
  {id:'flatbar',g:'frame',name:'Flat bar',plain:'A thin flat strip with holes.',use:'Light links and small arms.',tool:null,k:'flatbar',with:['screw']},
  {id:'alsteel',g:'frame',name:'Aluminum vs steel',plain:'Aluminum is light. Steel is strong but heavy.',use:'Aluminum for arms. Steel where it gets hit.',tool:null,k:'alsteel',with:['cchannel']},
  {id:'pillow',g:'frame',name:'Pillow block',plain:'A bearing that sits on top of metal.',use:'Shafts that run along a surface.',tool:['T15 star key','star'],k:'pillow',with:['shaft']},
  {id:'coupler',g:'frame',name:'Shaft coupler',plain:'Joins two shafts end to end.',use:'Making a longer shaft.',tool:['T8 star key','collar'],k:'coupler',with:['shaft']},
  {id:'polyc',g:'frame',name:'Polycarbonate',plain:'Clear plastic sheet you cut.',use:'Guards, ramps and intake guides.',tool:['Hacksaw to cut','saw'],k:'polyc',with:['screw']},
  {id:'motor',g:'move',name:'Smart motor',plain:'Turns a shaft. Has a built-in sensor.',use:'Drive, arms and intakes.',tool:['T15 star key','star'],k:'m11',with:['cartridge','shaft']},
- {id:'cartridge',g:'move',name:'Cartridge',plain:'The colored gear insert in a motor.',use:'Red = strong, green = normal, blue = fast.',tool:null,k:'cG',with:['motor']},
- {id:'gear',g:'move',name:'Gear',plain:'A wheel with teeth.',use:'Changing speed and strength.',tool:null,k:'cog',with:['shaft','motor']},
+ {id:'cartridge',g:'move',name:'Cartridge',plain:'The colored gear insert in a motor.',use:'Red = strong, green = normal, blue = fast.',tool:null,k:'cart3',with:['motor']},
+ {id:'gear',g:'move',name:'Gear',plain:'A wheel with teeth.',use:'Changing speed and strength.',tool:null,k:'gear3',with:['shaft','motor']},
  {id:'chain',g:'move',name:'Sprocket & chain',plain:'Gears linked by a chain.',use:'Moving power over a distance.',tool:null,k:'chain',with:['shaft']},
  {id:'omni',g:'move',name:'Omni wheel',plain:'A wheel with small side rollers.',use:'Drive wheels that turn easily.',tool:null,k:'omni',with:['trac','shaft']},
  {id:'trac',g:'move',name:'Traction wheel',plain:'A wheel with a grippy tread.',use:'Middle drive wheels that resist pushing.',tool:null,k:'trac',with:['omni']},
@@ -2875,7 +3109,7 @@ const PARTS=[
  {id:'battery',g:'elec',name:'Battery',plain:'Powers the whole robot.',use:'Charge it before every practice.',tool:null,k:'bat',with:['brain']},
  {id:'controller',g:'elec',name:'Controller',plain:'The driver’s remote.',use:'Driving the robot.',tool:null,k:'stick',with:['radio']},
  {id:'radio',g:'elec',name:'Radio',plain:'Talks to the controller wirelessly.',use:'Mount it high, away from metal.',tool:null,k:'radio',with:['brain','controller']},
- {id:'cable',g:'elec',name:'Smart cable',plain:'Connects motors and sensors to the Brain.',use:'Every motor and smart sensor.',tool:null,k:'pair',with:['brain','zip']},
+ {id:'cable',g:'elec',name:'Smart cable',plain:'Connects motors and sensors to the Brain.',use:'Every motor and smart sensor.',tool:null,k:'scable',with:['brain','zip']},
  {id:'imu',g:'elec',name:'Inertial sensor',plain:'Knows which way the robot faces.',use:'Accurate turns in autonomous.',tool:null,k:'imu',with:['brain']},
  {id:'rot',g:'elec',name:'Rotation sensor',plain:'Measures how far a shaft turned.',use:'Arm angles and tracking wheels.',tool:null,k:'rot',with:['shaft']},
  {id:'dist',g:'elec',name:'Distance sensor',plain:'Measures how far away something is.',use:'Finding walls and game pieces.',tool:null,k:'dist',with:['brain']},
@@ -2883,7 +3117,7 @@ const PARTS=[
  {id:'cyl',g:'air',name:'Cylinder',plain:'Pushes out or pulls in with air.',use:'Quick on/off moves like a clamp.',tool:null,k:'pcyl',with:['solenoid']},
  {id:'solenoid',g:'air',name:'Solenoid',plain:'An air switch the Brain controls.',use:'Turning a cylinder on and off.',tool:null,k:'sol',with:['cyl','atank']},
  {id:'tubing',g:'air',name:'Tubing',plain:'Carries the air.',use:'Tank → solenoid → cylinder.',tool:['Flush cutters','zip'],k:'tube',with:['atank']}];
-const partArt=(p,lab)=>{if(PD[p.id]){const [a,l]=PD[p.id]();return `<svg viewBox="0 0 480 260" aria-hidden="true">${a}${lab?l:''}</svg>`}return pic(p.k)};
+const partArt=(p,lab)=>{if(R3P[p.id])return img3(R3P[p.id],480,260);if(PD[p.id]){const [a,l]=PD[p.id]();return `<svg viewBox="0 0 480 260" aria-hidden="true">${a}${lab?l:''}</svg>`}return pic(p.k)};
 const SZ=[['¼',.25],['½',.5],['¾',.75],['1',1],['1½',1.5],['2',2]];
 const szStrip=()=>`<svg viewBox="0 0 480 170" aria-label="Screw lengths from a quarter inch to two inches">${STL}${SZ.map(([t,v],i)=>{const x=40+i*76,h=v*48;return `<g transform="translate(${x} 24)"><path d="M-14 0h28v8h-28z" fill="url(#stlV)" stroke="#5b616b"/><rect x="-7" y="8" width="14" height="${h}" fill="url(#stlV)" stroke="#5b616b"/></g><text x="${x}" y="158" text-anchor="middle" font-family="Barlow" font-weight="800" font-size="18" fill="var(--ink)">${t}"</text>`}).join('')}</svg><p class="pdcap">Pick the shortest screw that goes all the way through the nut.</p>`;
 function parts(){
@@ -4418,6 +4652,245 @@ addEventListener('hashchange',route);
 route();
 connect();
 }
+</script>
+<!-- ===== VEX motion v2: paste right before </body> ===== -->
+<style id="ax-css">
+:root{--ax-out:cubic-bezier(.16,1,.3,1);--ax-spring:cubic-bezier(.34,1.56,.64,1)}
+@supports(transition-timing-function:linear(0,1)){:root{--ax-spring:linear(0,.36 8%,.86 18%,1.09 27%,1.12 32%,1.03 46%,.985 57%,.99 70%,1)}}
+::view-transition{background:var(--bg)}
+/* red leading edge that every transition shape carries */
+#ax-ink{position:fixed;inset:0;z-index:4;background:var(--red);pointer-events:none;view-transition-name:ax-ink}
+::view-transition-group(ax-ink),::view-transition-new(ax-ink){animation:none}
+::view-transition-group(mx-head),::view-transition-group(mx-nav){z-index:9}
+html.ax-go .lvsw button.on{view-transition-name:none!important}
+html.ax-page::view-transition-old(root),html.ax-page::view-transition-new(root),html.ax-page::view-transition-new(ax-ink){transform-origin:0 50%}
+
+/* press: fast down, springy release */
+.btn,.go,.aigo,.arw,.chip,.acct,.aibtn,.like,.bk,nav a,.navcaret,.opts button,.lvsw button,.mjb button,.scrbtns button,.pgb,.pgmid,.qstart,.iqlink,.rfcopy,.rfopen,.pdw button,.pdnav button,.pdx,.card,.bigsec,.ctile,.aihome,.ptile,.gcard,.gg,.rk-sec{transition:transform .5s var(--ax-spring)}
+:is(.btn,.go,.arw,.chip,.acct,.aibtn,.like,.bk,nav a,.navcaret,.opts button,.lvsw button,.mjb button,.scrbtns button,.pgb,.pgmid,.iqlink,.rfcopy,.rfopen,.pdw button,.pdnav button,.pdx):active:not(:disabled){transform:scale(.94)!important;transition-duration:.07s}
+:is(.card,.bigsec,.ctile,.aihome,.ptile,.gcard,.gg,.rk-sec,.qstart):active{transform:scale(.97)!important;transition-duration:.09s}
+
+/* cards: a frame draws itself round the edge; shadow fades on its own layer */
+.card,.bigsec,.ctile,.ptile,.gcard,.rk-sec{position:relative}
+:is(.card,.bigsec,.ctile,.ptile,.gcard,.rk-sec)::before,:is(.card,.bigsec,.ctile,.ptile,.gcard,.rk-sec)::after{content:"";position:absolute;inset:-2px;border-radius:inherit;pointer-events:none}
+.ptile::before,.ptile::after{top:-6px}
+:is(.card,.bigsec,.ctile,.ptile,.gcard,.rk-sec)::before{box-shadow:0 14px 30px -8px rgb(43 38 32/.26);opacity:0;transition:opacity .25s}
+:is(.card,.bigsec,.ctile,.ptile,.gcard,.rk-sec)::after{border:2px solid var(--gc,var(--red));clip-path:polygon(0 100%,0 100%,0 100%);transition:clip-path .45s var(--ax-out)}
+:is(.card,.bigsec,.ctile,.ptile,.gcard,.rk-sec):is(:active,:focus-visible)::after{clip-path:polygon(0 100%,0 -100%,200% 100%);transition-duration:.12s}
+.pc .num,.pc>svg,.ctile>svg,.ptile>svg,.gcard>svg,.bigsec .collage>*{transition:transform .5s var(--ax-spring)}
+@media(hover:hover) and (pointer:fine){
+ :is(.card,.bigsec,.ctile,.ptile,.gcard,.rk-sec):hover{box-shadow:none!important;border-color:transparent!important;transform:none}
+ .ptile:hover{border-top-color:var(--gc)!important}
+ :is(.card,.bigsec,.ctile,.ptile,.gcard,.rk-sec):hover::before{opacity:1}
+ :is(.card,.bigsec,.ctile,.ptile,.gcard,.rk-sec):hover::after{clip-path:polygon(0 100%,0 -100%,200% 100%)}
+ .pc:hover .num{transform:rotate(-12deg) scale(1.22)}
+ :is(.ptile,.gcard):hover>svg{transform:translateY(-3px) scale(1.03)}
+
+ :is(.btn,.go,.aibtn,.arw,.chip,.pgmid):hover:not(:disabled){transform:translateY(-2px)}
+ .pgb:hover>span[aria-hidden]{transform:translateX(-4px)}.pgb.nx:hover>span[aria-hidden]{transform:translateX(4px)}
+ .aihome:hover{box-shadow:0 5px 0 #d22630!important}
+ .fc:hover:not(.on) .in{transform:rotateY(-9deg)}
+}
+@media not all and (hover:hover) and (pointer:fine){:is(.card,.bigsec,.ctile,.aihome,.ptile,.gcard,.gg):hover{transform:none}}
+.pgb>span[aria-hidden]{transition:transform .4s var(--ax-spring)}
+.fc .in{transition:transform .75s var(--ax-spring)}
+#prog-b{transition:none}
+
+@media(prefers-reduced-motion:no-preference){
+ /* hero: labels do a quiet roll call, so the robot never goes dead */
+ .hero.mx-intro :is(h1,p,.go){animation:none}
+ .robot .hot{animation:ax-roll 9s calc(3.4s + var(--i,0)*.16s) infinite}
+ .robot:is(:hover,:focus-within) .hot{animation-play-state:paused}
+ @keyframes ax-roll{0%,7%,100%{transform:none}3%{transform:translateY(-6px)}}
+
+ html:not(.mx-vt) #view>*{animation:none}
+ /* quiz: options deal in, right answer pops */
+ .quiz .opts button:not(:disabled){animation:ax-opt .42s var(--ax-out) backwards}
+ .quiz .opts button:nth-child(2){animation-delay:.05s}.quiz .opts button:nth-child(3){animation-delay:.1s}.quiz .opts button:nth-child(4){animation-delay:.15s}
+ .quiz .opts .right,.btn.on.mx-just{background-image:none;animation:ax-pop .5s var(--ax-out) backwards}
+ @keyframes ax-opt{from{opacity:0;transform:translateX(34px)}}
+ @keyframes ax-pop{35%{transform:scale(1.045)}}
+ /* scroll-linked: progress follows the scrollbar; --c (0 left, 1 right) slants each row into one wave */
+ @supports(animation-timeline:view()){
+  .ax-s{animation:ax-in linear backwards;animation-timeline:view();animation-range:entry calc(var(--c,0)*30%) entry calc(60% + var(--c,0)*40%)}
+  .ax-h{animation:ax-wipe linear backwards;animation-timeline:view();animation-range:entry 20% cover 22%}
+  .ax-d{view-timeline:--axd block}
+  .ax-d .fc{animation:ax-deal linear backwards;animation-timeline:--axd;animation-range:entry calc(var(--i,0)*9%) entry calc(55% + var(--i,0)*9%)}
+  .hero .wrap>div{animation:ax-leave linear forwards;animation-timeline:view();animation-range:exit 0% exit 100%}
+  .hero .wrap>div+div{animation-name:ax-leave2}
+ }
+
+ @keyframes ax-in{from{opacity:0;transform:var(--ax-from,translateY(44px))}}
+ @keyframes ax-wipe{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% -2% -10% 0)}}
+ @keyframes ax-deal{from{opacity:0;transform:translateX(120px) rotate(5deg)}}
+ @keyframes ax-leave{to{opacity:.25;transform:translateY(70px)}}
+ @keyframes ax-leave2{to{transform:translateY(34px) scale(.95)}}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
+ ::view-transition-group(*){animation-duration:.01ms!important;animation-delay:0s!important}
+ .fc:hover:not(.on) .in,:is(.pc .num,.pc>svg,.ctile>svg,.ptile>svg,.gcard>svg,.pgb>span){transform:none!important}
+}
+@media print{.ax-s,.ax-h,.ax-d .fc{animation:none!important}}
+</style>
+<script>
+(()=>{
+ const H=document.documentElement,view=document.getElementById('view'),old=window.mxRoute;if(!old||!view)return;
+
+ const RM=matchMedia('(prefers-reduced-motion: reduce)'),VT=!!document.startViewTransition,SD=!!(window.CSS&&CSS.supports('animation-timeline:view()'));
+ const E='cubic-bezier(.16,1,.3,1)',PI=Math.PI,clamp=t=>Math.max(0,Math.min(1,t));
+ const out=t=>1-(1-t)**4,io=t=>t<.5?4*t**3:1-(-2*t+2)**3/2,back=t=>1+2.2*(t-1)**3+1.2*(t-1)**2;
+ const seg=(p,i,n,k=.5)=>clamp(p*(1+(n-1)*k)-i*k); // i-th of n overlapping beats
+
+ /* ---- shapes: every page is cut out by its own part ---- */
+ const ring=(x,y,r,n,rot=0,f=()=>1)=>Array.from({length:n},(_,i)=>{const a=rot+i/n*2*PI;return[x+Math.cos(a)*r*f(i),y+Math.sin(a)*r*f(i)]});
+ const box=(l,t,r,b)=>[[l,t],[r,t],[r,b],[l,b]];
+ const join=ps=>ps.flatMap(p=>[[0,0],...p,p[0],[0,0]]);
+ const M=160; // bleed past the viewport edge
+ const range=(n,f)=>Array.from({length:n},(_,i)=>f(i));
+ // d ms | clip(p,o) cuts the page | on(p,o) moves the page | off(p,o) moves the page underneath | c = how its cards arrive
+ const SIG={
+  tools:{d:620,c:'rotate(-7deg) scale(.92)',clip:(p,o)=>ring(o.x,o.y,o.R*1.2*io(p),6,(1-out(p))*-2.1)}, // hex key turns
+  structure:{d:600,c:'translateX(-70px)',clip:(p,{W,H})=>join(range(5,i=>box(-M,i?i*H/5:-M,-M+(W+2*M)*out(seg(p,i,5,.3)),i<4?(i+1)*H/5+1:H+M)))}, // beams slide in
+  motors:{d:640,c:'rotate(6deg) scale(.9)',clip:(p,o)=>[[o.x,o.y],...range(33,i=>{const a=-PI/2+o.dir*2*PI*io(p)*i/32;return[o.x+Math.cos(a)*o.R*1.1,o.y+Math.sin(a)*o.R*1.1]})]}, // one shaft turn
+
+  brain:{d:560,c:'translateY(-30px)',clip:(p,{W,H,y})=>{const a=out(clamp(p/.4)),b=io(clamp((p-.3)/.7)),w=(W/2+M)*a,h=3+(H+M)*b;return box(W/2-w,y-h,W/2+w,y+h)}}, // screen powers on
+  battery:{d:680,c:'translateY(64px)',clip:(p,{W,H})=>{const q=Math.min(3.999,p*4),l=p>=1?1:(Math.floor(q)+out(q%1))/4;return box(-M,H+M-(H+2*M)*l,W+M,H+M)}}, // four charge bars
+  wiring:{d:520,c:'translateX(60px)',clip:(p,{W,H})=>{const x=-90+(W/2+91)*back(p),r=W-x,t=70;return join([[[-M,-M],[x,-M],[x,H*.38],[x+t,H*.38],[x+t,H*.62],[x,H*.62],[x,H+M],[-M,H+M]],[[r,-M],[W+M,-M],[W+M,H+M],[r,H+M],[r,H*.62],[r+t,H*.62],[r+t,H*.38],[r,H*.38]]])}}, // plug meets socket
+  controller:{d:600,c:'scale(.84)',clip:(p,{W,H})=>{const R=Math.hypot(W*.3+M,H*.55+M);return join([ring(W*.28,H*.55,R*io(clamp(p/.86)),28),ring(W*.72,H*.55,R*io(clamp((p-.14)/.86)),28)])}}, // two thumbsticks
+  sensors:{d:660,c:'scale(1.09)',clip:(p,o)=>ring(o.x,o.y,o.R*1.02*(p<.42?.2*Math.sin(p/.42*PI*.72):.2*Math.sin(PI*.72)+(1-.2*Math.sin(PI*.72))*io((p-.42)/.58)),44)}, // ping, then echo
+  drivetrains:{d:560,c:'translateX(-110px)',on:(p,o)=>`translateX(${-o.dir*o.W*(1-io(p))}px)`,off:(p,o)=>`translateX(${o.dir*o.W*io(p)}px)`}, // drives in, shoves the old page
+  gears:{d:700,c:'rotate(-10deg) scale(.9)',clip:(p,o)=>ring(o.x,o.y,o.R*1.24*io(p),56,(1-p)*-1.6*o.dir,i=>i%4<2?1:.84)}, // gear iris
+  pneumatics:{d:560,c:'translateX(-40px) scaleX(.82)',clip:(p,{W,H})=>box(-M,-M,-M+(W+2*M)*(.36*out(clamp(p/.3))+.64*out(clamp((p-.44)/.56))),H+M),off:(p,o)=>`translateX(${o.W*.16*out(clamp((p-.44)/.56))}px)`}, // two-stroke cylinder
+  coding:{d:620,c:'translateY(-64px)',clip:(p,{W,H})=>join(range(6,i=>box(i?i*W/6:-M,-M,i<5?(i+1)*W/6+1:W+M,-M+(H+2*M)*out(seg(p,i,6,.42)))))}, // blocks drop into place
+  tips:{d:520,c:'translate(-36px,24px)',clip:(p,{W,H})=>{const x=-H*.5+(W+H+M)*(.24*out(clamp(p/.32))+.76*out(clamp((p-.32)/.68)));return[[-M-H,-M],[x+H*.45,-M],[x-H*.2,H+M],[-M-H,H+M]]}}, // tick: short stroke, long stroke
+  'compete-match':{d:560,c:'translateX(80px)',clip:(p,{W,H})=>{const s=W*.09,x=-s-20+(W/2+s+21)*io(p),r=W-x;return join([[[-M,0],[x+s,0],[x-s,H+M],[-M,H+M]],[[r+s,0],[W+M,0],[W+M,H+M],[r-s,H+M]]])}}, // two alliances collide
+  'compete-game':{d:560,c:'scale(.88)',clip:(p,o)=>ring(o.x,o.y,o.R*1.5*io(p),4)}, // field diamond
+  'compete-rules':{d:540,c:'translateY(-40px) rotate(-3deg)',on:(p,o)=>`translateY(${-1.15*o.H*(1-out(p))}px) rotate(${-9*(1-out(p))}deg)`}, // referee card drops
+  'compete-events':{d:640,c:'translateY(80px)',clip:(p,{W,H})=>join([1,0,2].map((c,i)=>box(c?c*W/3:-M,H+M-(H+2*M)*out(seg(p,i,3,.4)),c<2?(c+1)*W/3+1:W+M,H+M)))}, // podium rises
+  'compete-notebook':{d:640,page:1,c:'perspective(900px) rotateY(-34deg)',on:p=>`perspective(1800px) rotateY(${-96*(1-out(p))}deg)`}, // page turns
+  'compete-building':{d:620,c:'translateY(-50px) scale(1.03)',clip:(p,{W,H})=>join(range(4,i=>{const w=(W+2*M)*out(seg(p,i,4,.4)),t=i<3?H-(i+1)*H/4:-M,b=i?H-i*H/4+1:H+M;return i%2?box(W+M-w,t,W+M,b):box(-M,t,w-M,b)}))}, // courses stack up
+
+  'compete-mechanisms':{d:620,c:'translate(-40px,60px)',on:(p,o)=>{const a=1.05*(1-out(p)),L=o.H*1.3;return`translate(${(Math.cos(a)-1)*L}px,${Math.sin(a)*L}px)`}}, // four-bar lift, always level
+  'compete-strategy':{d:520,c:'translateX(-60px) skewX(6deg)',clip:(p,{W,H})=>{const a=W*.16,x=-20+(W+a+M)*io(p);return[[-M-a,-M],[x-a,-M],[x,H/2],[x-a,H+M],[-M-a,H+M]]}}, // chevron charge
+  'compete-team':{d:560,c:'scale(.8)',clip:(p,{W,H})=>join([[0,0],[1,0],[1,1],[0,1]].map(([a,b],i)=>{const e=out(seg(p,i,4,.25)),w=(W/2+M+1)*e,h=(H/2+M+1)*e;return box(a?W+M-w:-M,b?H+M-h:-M,a?W+M:w-M,b?H+M:h-M)}))}, // four roles close in
+  parts:{d:580,c:'translateY(54px)',clip:(p,{W,H})=>join(range(6,i=>{const h=(H+2*M)*out(seg(p,i,6,.2)),l=i?i*W/6:-M,r=i<5?(i+1)*W/6+1:W+M;return i%2?box(l,H+M-h,r,H+M):box(l,-M,r,h-M)}))}, // parts trays
+  rulefinder:{d:520,c:'translateY(30px)',clip:(p,o)=>ring(o.x,o.y,o.R*1.02*io(p),44)}, // lens
+  glossary:{d:500,c:'translateY(34px) rotate(1.5deg)',clip:(p,{W,H})=>box(W/2-(W/2+M)*io(p),-M,W/2+(W/2+M)*io(p),H+M)}, // opens at the spine
+  quiz:{d:500,c:'translateX(70px) rotate(3deg)',on:(p,o)=>`translate(${o.W*1.05*(1-out(p))}px,${o.H*.25*(1-out(p))}px) rotate(${10*(1-out(p))}deg)`}, // dealt card
+  badges:{d:600,c:'scale(.86)',clip:(p,o)=>ring(o.x,o.y,o.R*2.3*io(p),10,-PI/2+(1-p)*-.9,i=>i%2?.46:1)} // star
+ };
+ SIG.iqrules=SIG.rulefinder;
+ const poly=pts=>`polygon(${pts.map(([x,y])=>x.toFixed(1)+'px '+y.toFixed(1)+'px').join(',')})`;
+ const band=(a,b)=>poly([...a,a[0],...b,b[0],a[0]]).replace('(','(evenodd,'); // between two moments of one shape
+ const sample=(fn,rev)=>range(33,i=>fn(rev?1-(i/32)**.75:i/32));
+
+ /* ---- cards: one wave spreading from where you tapped ---- */
+ const CARDS='.aihome,.bigsec,.ctile,.card,.qstart,.ptile,.gg,.gcard,.tip-c,.rk-hero,.rk-card,.rk-sec,.fq,.fbq,.lab,.mprog,.mist,.scr,.mjob,.pmore,.check,.quiz,.askbox,.rfbox';
+
+ const HEADS='.wrap>h2~h2,.tips h3,.pgh,.rk-h,.glh,.qh,.dg>h2';
+ let io1=null;
+ function enter({from='translateY(44px)',x=0,y=0,wave=true,hero=0,morph=false}={}){
+  if(io1){io1.disconnect();io1=null}
+  if(RM.matches)return;
+  const W=innerWidth,Hh=innerHeight,D=Math.hypot(W,Hh),later=[];
+  view.style.setProperty('--ax-from',from);
+  const ride=el=>{const r=el.getBoundingClientRect(),d=Math.hypot(r.left+r.width/2-x,r.top+r.height/2-y)/D;
+   el.animate({opacity:[0,1,1],transform:[from,'none']},{duration:560,delay:60+Math.min(1,d)*380,easing:E,fill:'backwards'})};
+  const place=(el,cls)=>{const r=el.getBoundingClientRect();if(!r.width)return;
+   if(r.top<Hh*.97&&r.bottom>0){if(wave&&cls==='ax-s')ride(el)}
+   else if(r.top>0){el.style.setProperty('--c',clamp(r.left/W).toFixed(2));if(SD)el.classList.add(cls);else if(cls==='ax-s'){el.style.opacity=0;later.push(el)}}};
+  view.querySelectorAll(CARDS).forEach(el=>place(el,'ax-s'));
+  view.querySelectorAll(HEADS).forEach(el=>place(el,'ax-h'));
+  view.querySelectorAll('.deck').forEach(dk=>{const cs=[...dk.querySelectorAll('.fc')],r=dk.getBoundingClientRect();
+   cs.forEach((c,i)=>{c.getAnimations().forEach(a=>a.cancel());c.style.setProperty('--i',Math.min(i,4))});
+
+   if(r.top>=Hh*.9){if(SD)dk.classList.add('ax-d')}
+   else if(wave)cs.filter(c=>c.getBoundingClientRect().left<W).forEach(ride)});
+  if(wave){view.querySelectorAll('.top .lead,.top .big>div,.lvsw>button').forEach(ride);if(!morph)view.querySelectorAll('.top .art').forEach(ride)}
+  view.querySelectorAll('.meter b,.mprog b,.pbar b,.qbar b').forEach((b,i)=>{b.style.transformOrigin='left';b.animate({transform:['scaleX(0)','none']},{duration:800,delay:300+Math.min(i,8)*50,easing:E,fill:'backwards'})});
+  if(later.length){io1=new IntersectionObserver(es=>es.filter(e=>e.isIntersecting).forEach(e=>{const el=e.target;io1.unobserve(el);el.style.opacity='';
+   el.animate({opacity:[0,1],transform:[from,'none']},{duration:560,delay:+el.style.getPropertyValue('--c')*220,easing:E,fill:'backwards'})}),{rootMargin:'0px 0px -6% 0px'});later.forEach(el=>io1.observe(el))}
+  if(hero)heroIn(hero===2);
+ }
+
+ /* ---- hero: floor rises, words climb out of it, button lands, then the robot drives in (existing) ---- */
+ function heroIn(cold){
+  const h=view.querySelector('.hero');if(!h)return;
+  const h1=h.querySelector('h1'),t0=cold?260:80;
+  if(cold)h.animate({clipPath:['inset(100% 0 0 0)','inset(0)']},{duration:760,easing:E,fill:'backwards'});
+  if(!h1.firstElementChild)h1.innerHTML=h1.innerHTML.split(' ').map(w=>`<span style="display:inline-block">${w}</span>`).join(' ');
+  [...h1.children].forEach((s,i)=>s.animate({transform:['translateY(105%) rotate(4deg)','none'],clipPath:['inset(-10% -6% 105% -6%)','inset(-10% -6% -25% -6%)']},{duration:720,delay:t0+i*55,easing:E,fill:'backwards'}));
+
+  const n=h1.children.length*55;
+  h.querySelector('p').animate({opacity:[0,.95],transform:['translateY(22px)','none']},{duration:640,delay:t0+n-120,easing:E,fill:'backwards'});
+  h.querySelector('.go').animate([{opacity:0,transform:'translateY(18px) scale(.8)'},{opacity:1,transform:'translateY(-3px) scale(1.05)',offset:.6},{opacity:1,transform:'none'}],{duration:560,delay:t0+n+60,easing:'ease-out',fill:'backwards'});
+ }
+ const roll=()=>view.querySelectorAll('.robot .hot').forEach((g,i)=>{g.style.setProperty('--i',i);const p=g.querySelector('.hp');if(p)p.style.animationDelay=-i*.31+'s'});
+
+ /* ---- router: same mxRoute hook the site already calls ---- */
+ const ORDER=['home','learn','compete','parts','rulefinder','iqrules','glossary','quiz','badges','ask','feedback','account','insights'];
+ const seq=h=>{const t=(window.mxS||[]).findIndex(s=>s.id===h);if(t>=0)return 100+t;if(h==='tips')return 150;const c=Object.keys(SIG).indexOf(h);return h.startsWith('compete-')?200+c:ORDER.indexOf(h)};
+ const depth=h=>h==='home'?0:seq(h)>=100||/^(parts|quiz)-/.test(h)?2:1;
+ const base=h=>h.replace(/^parts-.*/,'parts'),sig=h=>SIG[h]||(h.startsWith('quiz-')?SIG.quiz:null);
+ const mem={};let tap=null,named=[],run=0;
+ const note=e=>{const t=e.target.closest&&e.target.closest('[data-go],a[href^="#"]');if(t)tap={el:t,at:performance.now()}};
+ addEventListener('pointerdown',note,true);addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')note(e)},true);
+ const name=(el,n)=>{if(el){el.style.viewTransitionName=n;named.push(el)}},unname=()=>{named.forEach(e=>e.style.viewTransitionName='');named=[]};
+ const artOf=el=>el&&el.matches('.pc,.ctile')?el.querySelector(':scope>svg'):null,titleOf=el=>el&&el.querySelector(':scope h3');
+
+ const mine=window.mxRoute=raw=>{
+  const to=location.hash.slice(1)||'home',from=mine.prev??to;mine.prev=to;
+  const src=tap&&performance.now()-tap.at<2000&&tap.el.isConnected?tap.el:null;tap=null;
+  if(from===to||base(from)===base(to)){raw();roll();return}
+  mem[from]=scrollY;
+  const dF=depth(from),dT=depth(to),isBack=dT<dF,W=innerWidth,Hh=innerHeight,still=RM.matches;
+  const r=src&&(src.closest('.hot')||src).getBoundingClientRect(),hit=r&&r.width&&r.bottom>0&&r.top<Hh;
+  const o={W,H:Hh,dir:seq(to)<seq(from)?-1:1,x:hit&&!isBack?r.left+r.width/2:W/2,y:hit&&!isBack?r.top+r.height/2:Hh*.45};
+  const radius=()=>o.R=Math.hypot(Math.max(o.x,W-o.x),Math.max(o.y,Hh-o.y))+60;radius();
+  const S=sig(isBack?from:to),inBody=src&&!src.closest('header,#pager');let morph=false;
+  const swap=()=>{raw();if(window.lvTopic)lvTopic();if(isBack&&mem[to]!=null)scrollTo(0,mem[to]);roll();
+   enter({from:(sig(to)||{}).c,x:o.x,y:o.y,wave:!isBack,morph,hero:to==='home'&&scrollY<200?1:0})};
+  if(!VT){swap();if(still||!S||isBack)return;const b=view.getBoundingClientRect();
+   view.animate(S.clip?{clipPath:sample(p=>poly(S.clip(p,o).map(([x,y])=>[x-b.left,y-b.top])))}:{transform:sample(p=>S.on(p,o))},{duration:S.d});return}
+  if(!still&&dT>dF&&inBody){const a=dT===2&&artOf(src),t=titleOf(src);if(a){name(a,'mx-art');morph=true}if(t)name(t,'mx-title')}
+
+  if(!still&&isBack){name(view.querySelector('.top .art'),'mx-art');name(view.querySelector('h2'),'mx-title')}
+  const hadT=named.some(e=>e.style.viewTransitionName==='mx-title'),id=++run;
+  H.classList.add('ax-go');H.classList.toggle('mx-back',isBack);H.classList.toggle('ax-page',!!(S&&S.page));
+  let ink=null;
+  const t=document.startViewTransition(()=>{unname();swap();if(still)return;
+   if(S){ink=document.createElement('div');ink.id='ax-ink';document.body.append(ink)}
+   if(isBack){const c=view.querySelector(`[data-go="${CSS.escape(from)}"]`),q=c&&c.getBoundingClientRect();
+    if(q&&q.width&&q.bottom>60&&q.top<Hh){o.x=q.left+q.width/2;o.y=q.top+q.height/2;radius();name(artOf(c),'mx-art');name(titleOf(c),'mx-title')}}
+   else{if(morph)name(view.querySelector('.top .art'),'mx-art');if(hadT)name(view.querySelector('h2'),'mx-title')}});
+  t.ready.then(()=>{
+   const OLD='::view-transition-old(root)',NEW='::view-transition-new(root)',INK='::view-transition-new(ax-ink)',play=(k,d,pseudoElement,easing='linear')=>H.animate(k,{duration:d,easing,pseudoElement,fill:'both'});
+   if(still){play({opacity:[0,1]},160,NEW);return}
+   if(!S){play({transform:['none',`translateX(${-o.dir*W*.12}px)`],opacity:[1,0]},220,OLD,'ease-in');play({transform:[`translateX(${o.dir*W*.2}px)`,'none'],opacity:[0,1]},440,NEW,E);return}
+   const top=isBack?OLD:NEW,under=isBack?NEW:OLD,d=S.d*(isBack?.74:1),k={};
+   if(S.clip)k.clipPath=sample(p=>poly(S.clip(p,o)),isBack);
+   if(S.on)k.transform=sample(p=>S.on(p,o),isBack);
+
+   play(k,d,top);
+   if(S.clip)play({clipPath:sample(p=>band(S.clip(Math.min(1,p+.055),o),S.clip(p,o)),isBack)},d,INK);
+   else play({transform:k.transform,clipPath:sample(()=>band(box(0,0,W,Hh),box(16,16,W-16,Hh-16))),opacity:sample(p=>Math.min(1,(1-p)*3),isBack)},d,INK);
+   setTimeout(()=>ink.remove(),d-20);
+   play({transform:sample(p=>S.off?S.off(p,o):`scale(${1-.06*out(p)})`,isBack)},d,under);
+  }).catch(()=>{});
+  t.finished.finally(()=>{if(ink)ink.remove();if(id!==run)return;unname();H.classList.remove('ax-go','mx-back','ax-page')});
+ };
+ mine.prev=old.prev??(location.hash.slice(1)||'home');
+
+ /* Beginner / Advanced: content re-deals from the button you pressed */
+ window.mxSwap=fn=>{const b=document.activeElement&&document.activeElement.closest('[data-lv]'),r=b&&b.getBoundingClientRect(),h=location.hash.slice(1);
+  const go=()=>{fn();enter({from:(sig(h)||{}).c,x:r?r.left:0,y:innerHeight/2,morph:true})};
+  if(VT&&!RM.matches)document.startViewTransition(go);else go()};
+ /* the Parts jump links scroll smoothly even with reduced motion on: make them instant */
+ addEventListener('click',e=>{const a=RM.matches&&e.target.closest('[data-scroll]');if(a){e.preventDefault();e.stopPropagation();document.getElementById(a.dataset.scroll).scrollIntoView()}},true);
+
+ roll();const h0=mine.prev;enter({from:(sig(h0)||{}).c,hero:h0==='home'?2:0});
+})();
 </script>
 </body>
 </html>
