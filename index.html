@@ -440,7 +440,7 @@ html:not(.mx-vt) #view>*{animation:mx-fade .25s var(--mx-e)}
  const H=document.documentElement,E='cubic-bezier(.16,1,.3,1)',RM=matchMedia('(prefers-reduced-motion: reduce)');
  const VT=!!document.startViewTransition;H.classList.add('mx-js');if(VT)H.classList.add('mx-vt');
  const ON=true;
- const ORDER=['home','learn','compete','parts','rulefinder','iqrules','glossary','quiz','badges','ask','feedback','account','insights','tips'];
+ const ORDER=['home','learn','compete','parts','rulefinder','iqrules','glossary','quiz','badges','ask','feedback','authors','account','insights','tips'];
  const TS=()=>window.mxS||[];const isTopic=h=>TS().some(s=>s.id===h);
  const depth=h=>!h||h==='home'?0:(isTopic(h)||/^(compete|parts|quiz)-/.test(h)||h==='tips')?2:1;
  const base=h=>(h||'home').replace(/^parts-.*/,'parts');
@@ -748,7 +748,7 @@ html:not(.mx-vt) #view>*{animation:mx-fade .25s var(--mx-e)}
   </div>
 </header>
 <main id="view"></main><div id="toast" class="toast" role="status" aria-live="polite"></div>
-<footer><div class="wrap">A study guide for new VEX V5 builders, not affiliated with VEX Robotics. The app saves anonymous usage and quiz results (and your profile name, if you make one) so its owner can see how many people use it and which topics are hardest. Specs change between seasons: always check the current game manual and the <a href="https://kb.vex.com">VEX Library</a>. <a href="#feedback">Send feedback</a> to help improve this guide. On a VEX IQ team? Try the <a href="#iqrules">IQ Rule Finder</a>.<br>© 2026 VEX Starter Guide. All rights reserved. VEX, VEX Robotics and V5 are trademarks of their owners.</div></footer>
+<footer><div class="wrap">A study guide for new VEX V5 builders, not affiliated with VEX Robotics. The app saves anonymous usage and quiz results (and your profile name, if you make one) so its owner can see how many people use it and which topics are hardest. Specs change between seasons: always check the current game manual and the <a href="https://kb.vex.com">VEX Library</a>. <a href="#feedback">Send feedback</a> to help improve this guide, or see <a href="#authors">who made it</a>. On a VEX IQ team? Try the <a href="#iqrules">IQ Rule Finder</a>.<br>© 2026 VEX Starter Guide. All rights reserved. VEX, VEX Robotics and V5 are trademarks of their owners.</div></footer>
 
 <script>
 {
@@ -1306,7 +1306,7 @@ const $=s=>document.querySelector(s);
 const view=$('#view');
 
 function nav(cur){
-  $('#nav').innerHTML=[['home','Home'],['learn','VEX Basics'],['compete','Competition'],['parts','Parts'],['rulefinder','Rule Finder'],['glossary','Glossary'],['feedback','Feedback'],...(AC.admin||(()=>{try{return !!localStorage.getItem('vex.ins')}catch(e){return false}})()?[['insights','Insights']]:[])].map(([id,n])=>id==='learn'||id==='compete'?`<span class="navgrp" data-grp="${id}"><a href="#${id}" ${cur===id?'aria-current="page"':''}>${n}</a><button class="navcaret" data-mega="${id}" aria-expanded="false" aria-controls="mega" aria-label="Show ${n} topics"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button></span>`:`<a href="#${id}" ${cur===id?'aria-current="page"':''}>${n}</a>`).join('');megaBind();
+  $('#nav').innerHTML=[['home','Home'],['learn','VEX Basics'],['compete','Competition'],['parts','Parts'],['rulefinder','Rule Finder'],['glossary','Glossary'],['feedback','Feedback'],['authors','Authors'],...(AC.admin||(()=>{try{return !!localStorage.getItem('vex.ins')}catch(e){return false}})()?[['insights','Insights']]:[])].map(([id,n])=>id==='learn'||id==='compete'?`<span class="navgrp" data-grp="${id}"><a href="#${id}" ${cur===id?'aria-current="page"':''}>${n}</a><button class="navcaret" data-mega="${id}" aria-expanded="false" aria-controls="mega" aria-label="Show ${n} topics"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button></span>`:`<a href="#${id}" ${cur===id?'aria-current="page"':''}>${n}</a>`).join('');megaBind();
   const n=S.filter(s=>st.done[s.id]).length;
   $('#prog-t').textContent=`${n} of ${S.length} learned`;
   $('#prog-b').style.width=(n/S.length*100)+'%';
@@ -2612,7 +2612,7 @@ function groups(){
   return [
    {id:'learn',name:'VEX Basics',items:[...S.map((s,i)=>({go:s.id,name:s.name,k:HP[s.id],n:i+1,done:!!(st.done[s.id]||earned('m-'+s.id))})),{go:'tips',name:'Don’t forget',k:'glasses',n:S.length+1,done:false}]},
    {id:'compete',name:'Competition',items:CMP.map((c,i)=>({go:'compete-'+c.id,name:c.name,k:c.k,n:i+1,done:Object.keys(cs[c.id]||{}).length>=c.items.length}))},
-   {id:'tools',name:'Handy tools',items:[{go:'parts',name:'Parts guide',k:'nuts'},{go:'rulefinder',name:'Rule Finder',k:'manual'},{go:'glossary',name:'Glossary',k:'gloss'},{go:'ask',name:'Q&A',k:'qa'},{go:'quiz',name:'Quiz',k:'quizp'},{go:'badges',name:'Badges',k:'awards'}]}];
+   {id:'tools',name:'Handy tools',items:[{go:'parts',name:'Parts guide',k:'nuts'},{go:'rulefinder',name:'Rule Finder',k:'manual'},{go:'glossary',name:'Glossary',k:'gloss'},{go:'ask',name:'Q&A',k:'qa'},{go:'quiz',name:'Quiz',k:'quizp'},{go:'badges',name:'Badges',k:'awards'},{go:'authors',name:'Authors',k:'notebook'}]}];
 }
 const SEQ=()=>groups().slice(0,2).flatMap(g=>g.items.map(it=>({...it,g:g.name})));
 const okDot=d=>d?'<span class="okd" aria-label="done">✓</span>':'';
@@ -4240,7 +4240,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href*="game_ma
 {const _d=acctData;acctData=function(){return{..._d(),use:st.use||null}}}
 addEventListener('visibilitychange',()=>{if(!document.hidden||onClaude()||!window.fetch)return;try{const v=sbId(),t=typeof curTier==='function'&&curTier();
   fetch(SB.url+'/rest/v1/rpc/track',{method:'POST',keepalive:true,headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({p_id:v.id,p_k:v.k,p_name:String(st.name||'').slice(0,40),p_team:String(st.team||'').slice(0,12),p_qs:{...(st.qs||{}),_p:achPack(),_v:vcPeek()},p_rank:t?t.name:'',p_seen:Object.values(st.seen||{}).reduce((a,o)=>a+Object.keys(o).length,0)})}).catch(()=>{})}catch(e){}});
-const PAGEN=h=>{const s=S.find(x=>x.id===h);if(s)return s.name;return({home:'Home',rulefinder:'Rule Finder',iqrules:'IQ Rule Finder',parts:'Parts guide',glossary:'Glossary',quiz:'Quizzes',account:'Profile',badges:'Ranks',insights:'Insights',tips:'Tips',checklist:'Checklist'})[h]||(h.startsWith('quiz-')?'Quiz: '+((S.find(x=>x.id===h.slice(5))||{}).name||h.slice(5)):h)};
+const PAGEN=h=>{const s=S.find(x=>x.id===h);if(s)return s.name;return({home:'Home',rulefinder:'Rule Finder',iqrules:'IQ Rule Finder',parts:'Parts guide',glossary:'Glossary',quiz:'Quizzes',account:'Profile',badges:'Ranks',insights:'Insights',tips:'Tips',authors:'Authors',checklist:'Checklist'})[h]||(h.startsWith('quiz-')?'Quiz: '+((S.find(x=>x.id===h.slice(5))||{}).name||h.slice(5)):h)};
 function usageCard(docs){
   const us=docs.map(d=>((d.ach||{}).u)).filter(Boolean);
   if(!us.length)return `<div class="check" style="margin-top:14px"><h3>How people use the app</h3><p class="note">Fills in as people browse: pages visited, Rule Finder searches, parts opened and time spent. Counts people who never take a quiz too.</p></div>`;
@@ -4612,13 +4612,46 @@ function iqRuleFinder(){
 }
 (()=>{const e=document.createElement('style');e.textContent=`.iqtag{background:#7c3aed!important;color:#fff!important}.iqswap{margin:0 0 10px;font-size:14px}.iqswap a{color:var(--soft)}.iqlink{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;font-weight:700;padding:8px 14px;border-radius:999px;border:2px solid #7c3aed;color:#7c3aed;text-decoration:none}.iqlink:hover{background:#7c3aed;color:#fff}`;document.head.appendChild(e)})();
 
+/* ---------- authors: edit this list to change the page ----------
+   name, plate (team number or short word), role, bio, photo (optional, e.g. 'photos/me.jpg'), side ('red' or 'blue') */
+const MISSION='Give every new VEX student one simple place to learn the parts, the basics, and the rules before their first scrimmage.';
+const CONTACT='vexhelper9@gmail.com';
+const AUTHORS=[
+ {name:'Justin',plate:'V5',role:'Creator of VEX Starter Guide',bio:'When I joined VEX as a freshman, I was really confused. With some guidance, I could have developed my skills much more efficiently.</p><p class="au-bio">Now I’m a junior, and I have the experience and skills to compete at a high level. I made this guide to support newcomers who are facing the same difficulties I did when I started.',photo:'',side:'red'}
+];
+(()=>{const e=document.createElement('style');e.textContent=`.au-h{font-size:28px;color:var(--redd)}.au-mis{font:700 clamp(36px,5.6vw,68px)/1.06 'Barlow Condensed',sans-serif;max-width:19em;margin:10px 0 0;text-wrap:balance}.au-h2{margin-top:clamp(36px,5vw,60px)}.au-list{display:grid;gap:20px;margin-top:18px}
+.au{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,28px)}
+.au-ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}
+.au-plate{position:relative;display:grid;place-items:center;aspect-ratio:2/1;border-radius:10px;background:var(--pc);color:#fff;font:700 clamp(44px,6vw,68px)/1 'Barlow Condensed',sans-serif;letter-spacing:.02em}
+.au-plate i{position:absolute;width:11px;height:11px;border-radius:50%;background:#c9ced6;box-shadow:inset 0 0 0 3px #7d8691}
+.au-plate i:nth-of-type(1){left:12px;top:12px}.au-plate i:nth-of-type(2){right:12px;top:12px}.au-plate i:nth-of-type(3){left:12px;bottom:12px}.au-plate i:nth-of-type(4){right:12px;bottom:12px}
+.au h3{font-size:clamp(28px,3.6vw,40px);margin:0;overflow-wrap:anywhere}.au-role{font-weight:700;margin:4px 0 0}.au-bio{font-size:18px;line-height:1.55;max-width:38em;margin:12px 0 0}
+.au-more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,56px);margin-top:40px}.au-more h3{margin:0 0 8px;font-size:28px}.au-more p{margin:0;max-width:36em;line-height:1.55}
+.au-more .au-mail{margin-top:12px;font-size:20px;font-weight:700;overflow-wrap:anywhere}.au-mail a{color:var(--ink)}.au-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.au-links .btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}.au-links .btn.pri{color:#fff}
+@media(max-width:640px){header .bar{gap:6px}header .logo{font-size:19px;gap:0;text-align:left;line-height:1;flex:0 1 auto;min-width:0}header .logo i{display:none}header .bar .aibtn{flex:none;margin:0;padding:8px 7px}header .bar .acct{flex:none;width:38px;min-height:40px;padding:0;margin:0;justify-content:center}header .bar .acct span{display:none}header .bar .aibtn{margin-left:auto}}
+@media(max-width:700px){.au,.au-more{grid-template-columns:minmax(0,1fr)}}`;document.head.appendChild(e)})();
+function authors(){
+  const many=AUTHORS.length>1;
+  view.innerHTML=`<section class="band"><div class="wrap"><h2 class="au-h">Our mission</h2>
+  <p class="au-mis">${MISSION}</p>
+  <h2 class="au-h2">${many?'Meet the authors':'Meet the author'}</h2>
+  <div class="au-list">${AUTHORS.map(a=>`<article class="au">${a.photo?`<img class="au-ph" src="${a.photo}" alt="${a.name}">`:`<div class="au-plate" style="--pc:${a.side==='blue'?'#1f5bd6':'#d22630'}" aria-hidden="true"><i></i><i></i><i></i><i></i>${a.plate}</div>`}
+   <div><h3>${a.name}</h3><p class="au-role">${a.role}</p><p class="au-bio">${a.bio}</p></div></article>`).join('')}</div>
+  <div class="au-more"><div><h3>Watch Ref’s Call</h3><p>Short videos that show a close moment in a match and ask you to make the call.</p>
+   <div class="au-links"><a class="btn" href="https://www.instagram.com/vex_starter/" target="_blank" rel="noopener">Instagram</a><a class="btn" href="https://www.youtube.com/channel/UCM0Tadgp12CrcQOx1AucJng" target="_blank" rel="noopener">YouTube</a></div></div>
+  <div><h3>Contact</h3><p>Have a question, found a mistake, or want to use the guide with your team? Email me.</p>
+   <p class="au-mail"><a href="mailto:${CONTACT}">${CONTACT}</a></p>
+   <div class="au-links"><a class="btn pri" href="mailto:${CONTACT}">Email me</a><a class="btn" href="#feedback">Send feedback</a></div></div></div>
+  </div></section>`;
+}
+
 /* ---------- routing ---------- */
 function route(){window.mxS=S;mxRoute(routeRaw)}
 function routeRaw(){
   const h=location.hash.slice(1)||'home';
   const s=S.find(x=>x.id===h);
-  if(s)topic(s);else if(h==='quiz'){qz={mode:null};quiz()}else if(h.startsWith('quiz-')&&QB[h.slice(5)])startQuiz(h.slice(5));else if(h==='tips')tips();else if(h==='account')account();else if(h==='badges')badges();else if(h==='insights')insights();else if(h==='feedback')feedback();else if(h==='glossary')glossary();else if(h==='rulefinder')ruleFinder();else if(h==='iqrules')iqRuleFinder();else if(h==='parts'||h.startsWith('parts-'))parts();else if(h==='ask')ask();else if(h==='compete')compete();else if(h==='learn')learn();else if(h.startsWith('compete-')&&CMP.find(c=>'compete-'+c.id===h))competeTopic(CMP.find(c=>'compete-'+c.id===h));else home();
-  nav(s||h==='tips'||h==='learn'?'learn':h==='iqrules'?'rulefinder':['quiz','badges','insights','account','glossary','rulefinder','ask','compete','parts','feedback'].includes(h)?h:h.startsWith('parts-')?'parts':h.startsWith('compete-')?'compete':h.startsWith('quiz-')?'quiz':'home');
+  if(s)topic(s);else if(h==='quiz'){qz={mode:null};quiz()}else if(h.startsWith('quiz-')&&QB[h.slice(5)])startQuiz(h.slice(5));else if(h==='tips')tips();else if(h==='account')account();else if(h==='badges')badges();else if(h==='insights')insights();else if(h==='feedback')feedback();else if(h==='authors')authors();else if(h==='glossary')glossary();else if(h==='rulefinder')ruleFinder();else if(h==='iqrules')iqRuleFinder();else if(h==='parts'||h.startsWith('parts-'))parts();else if(h==='ask')ask();else if(h==='compete')compete();else if(h==='learn')learn();else if(h.startsWith('compete-')&&CMP.find(c=>'compete-'+c.id===h))competeTopic(CMP.find(c=>'compete-'+c.id===h));else home();
+  nav(s||h==='tips'||h==='learn'?'learn':h==='iqrules'?'rulefinder':['quiz','badges','insights','account','glossary','rulefinder','ask','compete','parts','feedback','authors'].includes(h)?h:h.startsWith('parts-')?'parts':h.startsWith('compete-')?'compete':h.startsWith('quiz-')?'quiz':'home');
   megaClose();pager(h);
   window.scrollTo(0,0);
   if(h.startsWith('parts-'))partOpen(h.slice(6));
@@ -4829,7 +4862,7 @@ html.ax-page::view-transition-old(root),html.ax-page::view-transition-new(root),
  const roll=()=>view.querySelectorAll('.robot .hot').forEach((g,i)=>{g.style.setProperty('--i',i);const p=g.querySelector('.hp');if(p)p.style.animationDelay=-i*.31+'s'});
 
  /* ---- router: same mxRoute hook the site already calls ---- */
- const ORDER=['home','learn','compete','parts','rulefinder','iqrules','glossary','quiz','badges','ask','feedback','account','insights'];
+ const ORDER=['home','learn','compete','parts','rulefinder','iqrules','glossary','quiz','badges','ask','feedback','authors','account','insights'];
  const seq=h=>{const t=(window.mxS||[]).findIndex(s=>s.id===h);if(t>=0)return 100+t;if(h==='tips')return 150;const c=Object.keys(SIG).indexOf(h);return h.startsWith('compete-')?200+c:ORDER.indexOf(h)};
  const depth=h=>h==='home'?0:seq(h)>=100||/^(parts|quiz)-/.test(h)?2:1;
  const base=h=>h.replace(/^parts-.*/,'parts'),sig=h=>SIG[h]||(h.startsWith('quiz-')?SIG.quiz:null);
