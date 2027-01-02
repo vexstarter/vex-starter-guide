@@ -1415,7 +1415,7 @@ function home(){
     <button class="ctile" data-go="ask">${pic('qa')}<span>Q&amp;A</span><small>Ask and answer</small></button>
     <button class="ctile" data-go="quiz">${pic('quizp')}<span>Quiz</span><small>${st.best?`Best ${st.best} / ${MIX}`:'Test yourself'}</small></button>
     <button class="ctile" data-go="badges"><svg viewBox="0 0 240 150" aria-hidden="true"><g transform="translate(76 2) scale(.84)">${tierMedal(curTier()||TIERS[0],!!curTier(),140).replace(/^\s*<svg [^>]*>/,'<g>').replace(/<\/svg>\s*$/,'</g>')}</g></svg><span>Ranks</span><small>${curTier()?curTier().name+' · '+curTier().title:'Bronze, Silver, Gold, Platinum'}</small></button>
-   </div></div></section>`;if(window.mxIntro)mxIntro();if(window.lvMount)lvMount()
+   </div>${collabBox()}</div></section>`;if(window.mxIntro)mxIntro();if(window.lvMount)lvMount()
 }
 function learn(){
   view.innerHTML=`<section class="band"><div class="wrap"><p class="crumb"><a href="#home">Home</a> / VEX Basics</p><h2>VEX Basics</h2>
@@ -2110,8 +2110,8 @@ Object.assign(HP,{controller:'ctrl'});
 GL.forEach(g=>{if(g[0]==='Controller')g[2]='ctrl';if(g[0]==='Smart Cable')g[2]='scab'});
 GL.push(
 ['Washer','Thin ring under a screw or on a shaft.','washer','structure'],['Teflon washer','Slippery washer so spinning parts rub less.','washer','structure'],
-['Plate','Flat metal sheet full of square holes.','plate','structure'],['Flat bar','Flat metal strip, one hole wide.','flatbar','structure'],
-['Hole spacing','VEX holes are 1/2 inch apart, so parts line up.','plate','structure'],['Pillow block','Holds a shaft bearing away from the metal.','pillow','structure'],
+['Plate','Flat metal sheet full of square holes.','mplate','structure'],['Flat bar','Flat metal strip, one hole wide.','flatbar','structure'],
+['Hole spacing','VEX holes are 1/2 inch apart, so parts line up.','pitch','structure'],['Pillow block','Holds a shaft bearing away from the metal.','pillow','structure'],
 ['Shaft coupler','Joins two shafts end to end.','coupler','structure'],['Rubber shaft collar','Push-on ring that stops a shaft sliding. No screw.','rcollar','structure'],
 ['Polycarbonate','Clear plastic sheet you cut to shape.','polyc','structure'],['Rubber band','Stretches to help lifts or hold things shut.','band','structure'],
 ['Linear slide','Rails that slide in a straight line.','slide','structure'],['Turntable','Big bearing that lets a whole part rotate.','turntable','structure'],
@@ -3566,7 +3566,7 @@ function ruleFinder(){
   chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){q.value=b.textContent;run();rfSave(q.value);q.focus()}});
   out.addEventListener('click',e=>{const b=e.target.closest('.rfcopy');if(b){navigator.clipboard&&navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copied ✓';setTimeout(()=>b.textContent='Copy “'+b.dataset.copy+'”',1400)}});
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$('#rf-mic');
-  if(SR){mic.hidden=false;mic.onclick=()=>{const s=new SR();s.lang='en-US';s.interimResults=true;mic.classList.add('on');s.onresult=ev=>{q.value=[...ev.results].map(x=>x[0].transcript).join(' ');run()};s.onend=()=>{mic.classList.remove('on');rfSave(q.value)};s.start()}}
+  if(SR){mic.hidden=false;mic.onclick=()=>{const s=new SR();s.lang={ko:'ko-KR',ja:'ja-JP',zh:'zh-CN'}[I18.lang]||'en-US';s.interimResults=true;mic.classList.add('on');s.onresult=ev=>{q.value=[...ev.results].map(x=>x[0].transcript).join(' ');run()};s.onend=()=>{mic.classList.remove('on');rfSave(q.value)};s.start()}}
   drawChips();setTimeout(()=>q.focus(),60);
 }
 (()=>{const st=document.createElement('style');st.textContent=`
@@ -4351,7 +4351,7 @@ const FB_GOOD=['Add more videos showing how to build a drivetrain','The quiz que
 const FB_BAD=['this site sucks lol','you are stupid','i like pizza','fortnite is better than vex','skibidi toilet rizz','your mom','go away nobody cares','lol lmao xd','delete this website','hi hi hi hi hi','i am batman','banana banana banana','whats 9 plus 10','subscribe to my channel','i hate robots and i hate you','buy cheap followers now','poop','asdfghjkl','sigma ohio gyatt','the earth is flat','who cares','67 67 67','bruh moment','touch grass','give me free stuff','i want free money','your site is gay','who made this nerd','this website is lame and cringe'];
 const FB_RUDE=/\b(f+u+c+k+\w*|sh[i1]t+\w*|b[i1]tch\w*|cunt\w*|d[i1]ck\w*|cock\w*|puss(y|ies)|n[i1]gg\w*|fag\w*|retard\w*|kys|kill\s*(your|ur)\s*self|porn\w*|penis|vagina|boob\w*|deez\s*nuts|ligma|sugma|whore|slut)\b/i;
 function fbBasic(t){
-  const s=String(t||'').trim(),low=s.toLowerCase(),letters=(low.match(/[a-z]/g)||[]).length;
+  const s=String(t||'').trim(),low=s.toLowerCase(),letters=(low.match(/[a-z]/g)||[]).length,cjk=(low.match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/g)||[]).length;
   if(!s)return null;
   if(FB_RUDE.test(low))return 'rude or offensive words';
   if(/(.)\1{5,}/.test(low.replace(/\s/g,'')))return 'repeated characters';
@@ -4359,8 +4359,8 @@ function fbBasic(t){
   if(/(https?:\/\/|www\.|\.com\b|discord\.gg)/.test(low))return 'links or spam';
   const words=low.match(/[a-z]{6,}/g)||[];
   if(words.some(w=>!/[aeiouy]/.test(w)))return 'gibberish';
-  if(letters>=12){const v=(low.match(/[aeiouy]/g)||[]).length/letters;if(v<.18||v>.75)return 'gibberish'}
-  if(s.length>=12&&letters/s.replace(/\s/g,'').length<.5)return 'mostly symbols';
+  if(letters>=12&&!cjk){const v=(low.match(/[aeiouy]/g)||[]).length/letters;if(v<.18||v>.75)return 'gibberish'}
+  if(s.length>=12&&(letters+cjk)/s.replace(/\s/g,'').length<.5)return 'mostly symbols';
   const ws=low.split(/\s+/).filter(Boolean);if(ws.length>=4&&new Set(ws).size/ws.length<.34)return 'repeated words';
   return null;
 }
@@ -4377,7 +4377,7 @@ async function fbAnchors(){if(!FBAI.good){FBAI.good=await fbEmbed(FB_GOOD);FBAI.
 async function fbJudge(texts){
   const out=texts.map(t=>({troll:false,reason:fbBasic(t),good:0,bad:0,outlier:0}));
   out.forEach(o=>{if(o.reason)o.troll=true});
-  const idx=texts.map((t,i)=>i).filter(i=>!out[i].troll&&String(texts[i]||'').trim());
+  const idx=texts.map((t,i)=>i).filter(i=>!out[i].troll&&String(texts[i]||'').trim()&&!I18.foreign(texts[i]));
   if(!idx.length)return out;
   await fbAnchors();const V=await fbEmbed(idx.map(i=>String(texts[i]).slice(0,500)));
   const cen=new Array(384).fill(0);V.forEach(v=>v.forEach((x,k)=>cen[k]+=x));const cn=Math.hypot(...cen)||1;
@@ -4408,8 +4408,8 @@ function feedback(){
   view.innerHTML=`<section class="band"><div class="wrap"><h2>Feedback</h2><p class="lead" style="margin-top:12px">Help make this guide better. It takes about a minute, and no name is needed.</p>
   <form class="fbf" id="fbf" novalidate>
    <div class="fbq"><b>How useful is this site?</b><div class="fbst" id="fbst">${[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" aria-label="${n} star${n>1?'s':''}">★</button>`).join('')}</div></div>
-   <div class="fbq"><b>Who are you?</b><div class="fbch" id="fbwho">${FBW.map(w=>`<button type="button">${w}</button>`).join('')}</div></div>
-   <div class="fbq"><b>What did you use? <small>Pick any</small></b><div class="fbch" id="fbuse">${FBU.map(w=>`<button type="button">${w}</button>`).join('')}</div></div>
+   <div class="fbq"><b>Who are you?</b><div class="fbch" id="fbwho">${FBW.map(w=>`<button type="button" data-v="${w}">${w}</button>`).join('')}</div></div>
+   <div class="fbq"><b>What did you use? <small>Pick any</small></b><div class="fbch" id="fbuse">${FBU.map(w=>`<button type="button" data-v="${w}">${w}</button>`).join('')}</div></div>
    <div class="fbq"><b><label for="fbi">What should we improve?</label></b><textarea id="fbi" maxlength="1500" placeholder="Example: explain gear ratios with more pictures"></textarea></div>
    <div class="fbq"><b><label for="fbn">What should we add next? <small>Optional</small></label></b><textarea id="fbn" maxlength="1500" placeholder="A topic, a tool, a video…"></textarea></div>
    <div class="fbq"><b><label for="fbb">Anything confusing or broken? <small>Optional</small></label></b><textarea id="fbb" maxlength="1500" placeholder="Which page, and what happened?"></textarea></div>
@@ -4418,8 +4418,8 @@ function feedback(){
   </form></div></section>`;
   const paint=()=>$('#fbst').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.n<=F.rating));
   $('#fbst').onclick=e=>{const b=e.target.closest('button');if(b){F.rating=+b.dataset.n;paint()}};
-  $('#fbwho').onclick=e=>{const b=e.target.closest('button');if(!b)return;F.who=F.who===b.textContent?'':b.textContent;$('#fbwho').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.textContent===F.who))};
-  $('#fbuse').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.textContent;F.used.has(t)?F.used.delete(t):F.used.add(t);b.classList.toggle('on',F.used.has(t))};
+  $('#fbwho').onclick=e=>{const b=e.target.closest('button');if(!b)return;F.who=F.who===b.dataset.v?'':b.dataset.v;$('#fbwho').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===F.who))};
+  $('#fbuse').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.v;F.used.has(t)?F.used.delete(t):F.used.add(t);b.classList.toggle('on',F.used.has(t))};
   $('#fbf').onsubmit=async e=>{e.preventDefault();const m=$('#fbm'),go=$('#fbgo'),say=(t,bad)=>{m.hidden=false;m.textContent=t;m.classList.toggle('bad',!!bad)};
     const imp=$('#fbi').value.trim(),nx=$('#fbn').value.trim(),br=$('#fbb').value.trim();
     if(!F.rating)return say('Tap a star rating first.',1);
@@ -4630,6 +4630,16 @@ const AUTHORS=[
 .au-more .au-mail{margin-top:12px;font-size:20px;font-weight:700;overflow-wrap:anywhere}.au-mail a{color:var(--ink)}.au-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.au-links .btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}.au-links .btn.pri{color:#fff}
 @media(max-width:640px){header .bar{gap:6px}header .logo{font-size:19px;gap:0;text-align:left;line-height:1;flex:0 1 auto;min-width:0}header .logo i{display:none}header .bar .aibtn{flex:none;margin:0;padding:8px 7px}header .bar .acct{flex:none;width:38px;min-height:40px;padding:0;margin:0;justify-content:center}header .bar .acct span{display:none}header .bar .aibtn{margin-left:auto}}
 @media(max-width:700px){.au,.au-more{grid-template-columns:minmax(0,1fr)}}`;document.head.appendChild(e)})();
+/* collab box: used on Home and Authors */
+(()=>{const e=document.createElement('style');e.textContent=`.cob{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px clamp(20px,4vw,56px);align-items:center;background:#1f5bd6;color:#fff;border-radius:18px;padding:clamp(20px,3vw,36px);margin-top:40px}
+.cob h2{margin:0;font-size:clamp(30px,4vw,44px)}.cob p{margin:8px 0 0;max-width:38em;font-size:17px;line-height:1.5}.cob-b{display:grid;gap:10px;min-width:220px}
+.cob .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-color:#fff;color:#fff}.cob .btn.w{background:#fff;color:#1a4aad}
+:root[data-theme=dark] .cob .btn:not(.pri){border-color:#fff}
+@media(max-width:700px){.cob{grid-template-columns:minmax(0,1fr)}}`;document.head.appendChild(e)})();
+const collabHref=()=>'mailto:'+CONTACT+'?subject='+encodeURIComponent('Collaboration with VEX Starter Guide')+'&body='+encodeURIComponent('Hi Justin,\n\nSchool, team or organization: \nCity and country: \nHow we would like to work together: \n\nThanks,\n');
+const collabBox=()=>`<div class="cob" id="collab"><div><h2>Schools, teams and organizations</h2><p>Want to use this guide with your students or work on something together? Send an email to ${CONTACT}.</p></div>
+  <div class="cob-b"><a class="btn w" href="${collabHref()}">Collaborate with us</a><button class="btn" type="button" data-copymail>Copy email address</button></div></div>`;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copymail]');if(!b)return;let ok=true;try{await navigator.clipboard.writeText(CONTACT)}catch(x){ok=false}b.textContent=ok?'Email copied':CONTACT;setTimeout(()=>{b.textContent='Copy email address'},ok?2000:8000)});
 function authors(){
   const many=AUTHORS.length>1;
   view.innerHTML=`<section class="band"><div class="wrap"><h2 class="au-h">Our mission</h2>
@@ -4642,7 +4652,7 @@ function authors(){
   <div><h3>Contact</h3><p>Have a question, found a mistake, or want to use the guide with your team? Email me.</p>
    <p class="au-mail"><a href="mailto:${CONTACT}">${CONTACT}</a></p>
    <div class="au-links"><a class="btn pri" href="mailto:${CONTACT}">Email me</a><a class="btn" href="#feedback">Send feedback</a></div></div></div>
-  </div></section>`;
+  ${collabBox()}</div></section>`;
 }
 
 /* ---------- routing ---------- */
@@ -4681,6 +4691,88 @@ document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.close
 $('#home-btn').onclick=()=>go('home');
 $('#srch').onclick=()=>{pendingFocus=true;if(location.hash==='#glossary')glossary();else go('glossary')};
 navExtrasInit();
+/* text segments: shared by the collector and the live translator */
+window.SEG=(()=>{
+ const SKIP=new Set(['SCRIPT','STYLE','TEXTAREA','CODE','NOSCRIPT']),INL=new Set(['B','I','EM','STRONG','A','SPAN','SMALL','U','SUP','SUB','BR','KBD','MARK','TSPAN']);
+ const norm=s=>s.replace(/\s+/g,' ').trim();
+ const has=s=>/[A-Za-z]{2,}/.test(s);
+ const leaf=e=>[...e.childNodes].every(n=>n.nodeType===3);
+ function unit(e){ // element with its own words, maybe with simple inline children
+  let own=false;for(const n of e.childNodes)if(n.nodeType===3&&norm(n.data))own=true;
+  if(!own)return null;
+  const kids=[];let k='';
+  for(const n of e.childNodes){if(n.nodeType===3)k+=n.data;else if(n.nodeType===1){const i=kids.push(n)-1;k+=INL.has(n.tagName.toUpperCase())&&leaf(n)&&norm(n.textContent)?`<${i}>${n.textContent}</${i}>`:`<${i}/>`}}
+  return{k:norm(k),kids}}
+ function walk(e,f){ if(e.nodeType!==1||SKIP.has(e.tagName)||e.getAttribute('translate')==='no')return;
+  for(const a of['placeholder','aria-label','title','alt']){const v=e.getAttribute(a);if(v&&has(v))f(norm(v),e,a)}
+  const u=unit(e);
+  if(u){if(has(u.k))f(u.k,e,null,u);for(const c of u.kids)if(!(INL.has(c.tagName.toUpperCase())&&leaf(c)))walk(c,f);else for(const a of['aria-label','title']){const v=c.getAttribute(a);if(v&&has(v))f(norm(v),c,a)}}
+  else for(const c of[...e.children])walk(c,f)}
+ return{walk,norm,has}})();
+/* ---------- languages: English by default, others loaded from lang/*.json only when chosen ---------- */
+const LANGS={en:'English',ko:'한국어',ja:'日本語',zh:'中文'};
+const I18=(()=>{
+ let L='en';try{const v=localStorage.getItem('vex.lang');if(v&&LANGS[v])L=v}catch(e){}
+ const o={lang:L,d:null,p:[],q:[],rev:null,ready:null,miss:new Set()};
+ const own=(d,k)=>Object.prototype.hasOwnProperty.call(d,k)?d[k]:null;
+ const T=o.t=(k,dep=0)=>{if(!o.d||!k||dep>5)return null;let v=own(o.d,k);if(v!=null)return v;let m;
+  for(const[re,t]of o.p){if(m=k.match(re))return t.replace(/\{(\d)\}/g,(_,i)=>T(m[i],dep+1)||m[i]).replace(/\$(\d)/g,(_,i)=>m[i])}
+  if(m=k.match(/^((?:<\d+\/>\s*)+)(.+)$/)){v=T(m[2],dep+1);if(v!=null)return m[1]+v}
+  if(m=k.match(/^(.+?)((?:\s*<\d+\/>)+)$/)){v=T(m[1],dep+1);if(v!=null)return v+m[2]}
+  if(m=k.match(/^<(\d+)>([^<]*)<\/\1>(\s*)([^<]+)$/)){const a=T(m[2].trim(),dep+1),b=T(m[4].trim(),dep+1);if(b!=null||a!=null)return`<${m[1]}>${a!=null?a:m[2]}</${m[1]}>${m[3]}${b!=null?b:m[4]}`}
+  if(m=k.match(/^([^<]+?)(\s*)<(\d+)>([^<]*)<\/\3>$/)){const a=T(m[1].trim(),dep+1),b=T(m[4].trim(),dep+1);if(b!=null||a!=null)return`${a!=null?a:m[1]}${m[2]}<${m[3]}>${b!=null?b:m[4]}</${m[3]}>`}
+  if(m=k.match(/^([^<]*?)((?:\s*<(\d+)>[^<]*<\/\3>|\s*<\d+\/>)+)$/)){let hit=false;const a=m[1].trim()?T(m[1].trim(),dep+1):null;if(a!=null)hit=true;
+   const b=m[2].replace(/<(\d+)>([^<]*)<\/\1>/g,(_,i,x)=>{const t=T(x.trim(),dep+1);if(t!=null)hit=true;return`<${i}>${t!=null?t:x}</${i}>`});if(hit)return(a!=null?a:m[1])+b}
+  if(!k.includes('<')&&k.includes(' · ')){const a=k.split(' · '),b=a.map(x=>T(x,dep+1));if(b.some(x=>x!=null))return b.map((x,i)=>x!=null?x:a[i]).join(' · ')}
+  return null};
+ const put=(u,el,t)=>{const re=/<(\d+)>([\s\S]*?)<\/\1>|<(\d+)\/>/g,out=[],used=new Set();let at=0,m;
+  while(m=re.exec(t)){if(m.index>at)out.push(document.createTextNode(t.slice(at,m.index)));const i=+(m[1]??m[3]),kid=u.kids[i];at=re.lastIndex;if(!kid||used.has(i))continue;used.add(i);if(m[1]!=null&&kid.textContent!==m[2])kid.textContent=m[2];out.push(kid)}
+  if(at<t.length)out.push(document.createTextNode(t.slice(at)));
+  if(used.size!==u.kids.length)return;
+  for(const n of[...el.childNodes])if(n.nodeType===3)n.remove();
+  /* reuse the same elements, so taps and animations keep working */
+  let ref=el.firstChild;for(const n of out){if(n===ref)ref=ref.nextSibling;else el.insertBefore(n,ref)}};
+ /* labels drawn inside pictures: shrink the words if they no longer fit their tag */
+ const fit=el=>{if(el.tagName!=='text'||!el.getBBox)return;const r=el.previousElementSibling&&el.parentNode.querySelector(':scope>rect');if(!r)return;try{const b=el.getBBox(),q=r.getBBox();if(!b.width||b.x<q.x-2||b.y+b.height<q.y||b.y>q.y+q.height)return;const room=q.x+q.width-7-b.x,mid=getComputedStyle(el).textAnchor==='middle',w=mid?q.width-10:room;if(b.width>w&&w>10)el.style.fontSize=(parseFloat(getComputedStyle(el).fontSize)*w/b.width).toFixed(1)+'px'}catch(e){}};
+ const off=()=>/^#insights/i.test(location.hash);
+ const one=(k,el,attr,u)=>{const t=T(k);if(t==null){if(o.debug)o.miss.add(k);return}if(t===k)return;if(attr)el.setAttribute(attr,t);else{put(u,el,t);fit(el)}};
+ const walk=e=>{if(!e.isConnected||e.closest('[translate="no"]'))return;SEG.walk(e,one)};
+ o.start=()=>{if(L==='en')return;document.documentElement.lang=L==='zh'?'zh-Hans':L;
+  const mo=new MutationObserver(ms=>{if(off())return;const s=new Set();for(const m of ms){const t=m.type==='characterData'?m.target.parentElement:m.target;if(t&&t.nodeType===1)s.add(t)}
+   for(const e of s){let p=e.parentElement,inside=false;while(p){if(s.has(p)){inside=true;break}p=p.parentElement}if(!inside)walk(e)}mo.takeRecords()});
+  o.ready=fetch('lang/'+L+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{o.d=j.s;o.p=j.p.map(x=>[new RegExp(x[0]),x[1]]);o.q=j.q.map(x=>[new RegExp(x[0],'gi'),x[1]]);if(!off())walk(document.body);
+    mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title','alt']})}).catch(()=>{}).finally(()=>document.documentElement.classList.remove('i18wait'))};
+ /* questions typed in another language become English search words for the rule engine */
+ const CJK=/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
+ o.foreign=q=>CJK.test(q);
+ o.toEn=q=>{if(!o.foreign(q)||!o.d)return q;const n=q.normalize('NFKC').trim();
+  if(!o.rev){o.rev=new Map();for(const s of[...RFQUICK,...IQQUICK]){const t=T(s);if(t)o.rev.set(t.normalize('NFKC'),s)}}
+  const ex=o.rev.get(n);if(ex)return ex;
+  let s=n;const hit=[];for(const[re,en]of o.q){re.lastIndex=0;s=s.replace(re,(m,...a)=>{const i=a.find(x=>typeof x==='number');hit.push([i,en]);return'\u0001'.repeat(m.length)})}
+  for(const m of s.matchAll(/[A-Za-z]{1,3}\s?\d{1,2}|[A-Za-z]{2,}|\d+/g))hit.push([m.index,m[0]]);
+  return hit.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(' ')};
+ o.set=l=>{if(l===L)return;try{localStorage.setItem('vex.lang',l)}catch(e){}location.reload()};
+ if(L!=='en'){document.documentElement.classList.add('i18wait');setTimeout(()=>document.documentElement.classList.remove('i18wait'),2500)}
+ return o})();
+{const _r=rfSearch,_ra=rfAiScores,_i=iqSearch,_ia=iqAiScores;
+ const fix=(q,r)=>{if(I18.foreign(q)){r.understood=[];r.fixed=[]}return r};
+ rfSearch=(q,s)=>fix(q,_r(I18.toEn(q),s));iqSearch=(q,s)=>_i(I18.toEn(q),s);
+ rfAiScores=q=>_ra(I18.toEn(q)||q);iqAiScores=q=>_ia(I18.toEn(q)||q)}
+(()=>{const st=document.createElement('style');st.textContent=`.i18wait body{visibility:hidden}
+.langw{position:relative;flex:none}.langb{gap:6px;padding:0 12px;cursor:pointer;color:inherit;font-family:inherit}
+.langm{position:absolute;right:0;top:calc(100% + 8px);z-index:80;min-width:168px;padding:6px;border-radius:14px;background:var(--panel);border:2px solid var(--line);box-shadow:0 14px 34px rgba(20,16,8,.22);transform-origin:top right;animation:lgin .16s cubic-bezier(.23,1,.32,1)}.langm[hidden]{display:none}@keyframes lgin{from{opacity:0;transform:scale(.96)}}
+.langm button{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:44px;padding:0 12px;border:0;border-radius:9px;background:none;color:inherit;font:600 17px/1.2 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Hiragino Sans","PingFang SC",sans-serif;text-align:left;cursor:pointer}.langm button[aria-checked=true] b{color:var(--red)}.langm button:focus-visible{outline:3px solid var(--red);outline-offset:-3px}@media(hover:hover){.langm button:hover{background:color-mix(in srgb,currentColor 9%,transparent)}}
+:root:lang(ja) :is(h1,h2,h3,h4,p,small){word-break:auto-phrase}:root:is(:lang(ja),:lang(zh),:lang(ko)) :is(h1,h2,h3){text-wrap:balance}:root:is(:lang(ja),:lang(zh),:lang(ko)) .qsec h3{text-align:center}:root:lang(ko) body{word-break:keep-all;overflow-wrap:break-word}:root:is(:lang(ko),:lang(ja),:lang(zh)) :is(h1,h2,h3,h4){letter-spacing:0;line-height:1.2}
+@media(max-width:640px){header .bar .langb{width:auto!important;padding:0 8px!important}header .bar .langb span{display:inline!important;font-size:14px}header .bar .langb svg{display:none}}
+@media(prefers-reduced-motion:reduce){.langm{animation:none}}`;document.head.appendChild(st);
+ const a=$('#acct');if(!a)return;const code={en:'EN',ko:'한',ja:'日',zh:'中'}[I18.lang];
+ a.insertAdjacentHTML('beforebegin',`<div class="langw" translate="no"><button class="acct langb" id="langb" aria-haspopup="menu" aria-expanded="false" aria-label="Language: ${LANGS[I18.lang]}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.6 6 3.6 9s-.6 6-3.6 9c-3-3-3.6-6-3.6-9S9 6 12 3z"/></svg><span>${code}</span></button><div class="langm" id="langm" role="menu" hidden>${Object.entries(LANGS).map(([k,n])=>`<button role="menuitemradio" aria-checked="${k===I18.lang}" data-lang="${k}" lang="${k}">${n}${k===I18.lang?'<b aria-hidden="true">✓</b>':''}</button>`).join('')}</div></div>`);
+ const b=$('#langb'),m=$('#langm'),show=v=>{m.hidden=!v;b.setAttribute('aria-expanded',v)};
+ b.onclick=e=>{e.stopPropagation();show(m.hidden);if(!m.hidden)m.querySelector('[aria-checked=true]').focus({preventScroll:true})};
+ m.onclick=e=>{const x=e.target.closest('[data-lang]');if(x){show(false);I18.set(x.dataset.lang)}};
+ document.addEventListener('click',e=>{if(!e.target.closest('.langw'))show(false)});
+ m.addEventListener('keydown',e=>{const l=[...m.children],i=l.indexOf(document.activeElement);if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();l[(i+(e.key==='ArrowDown'?1:l.length-1))%l.length].focus()}else if(e.key==='Escape'){show(false);b.focus()}});
+ I18.start()})();
 addEventListener('hashchange',route);
 route();
 connect();
@@ -4852,7 +4944,7 @@ html.ax-page::view-transition-old(root),html.ax-page::view-transition-new(root),
   const h=view.querySelector('.hero');if(!h)return;
   const h1=h.querySelector('h1'),t0=cold?260:80;
   if(cold)h.animate({clipPath:['inset(100% 0 0 0)','inset(0)']},{duration:760,easing:E,fill:'backwards'});
-  if(!h1.firstElementChild)h1.innerHTML=h1.innerHTML.split(' ').map(w=>`<span style="display:inline-block">${w}</span>`).join(' ');
+  if(!h1.firstElementChild&&document.documentElement.lang==='en')h1.innerHTML=h1.innerHTML.split(' ').map(w=>`<span style="display:inline-block">${w}</span>`).join(' ');
   [...h1.children].forEach((s,i)=>s.animate({transform:['translateY(105%) rotate(4deg)','none'],clipPath:['inset(-10% -6% 105% -6%)','inset(-10% -6% -25% -6%)']},{duration:720,delay:t0+i*55,easing:E,fill:'backwards'}));
 
   const n=h1.children.length*55;
